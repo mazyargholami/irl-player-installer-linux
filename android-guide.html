@@ -777,6 +777,17 @@ adb shell dumpsys window | findstr /i "mCurrentFocus"</code></pre><button class=
       <code>com.softwinner.launcher/.Launcher</code> on the venue box, <code>com.zckj.zclauncher/.activity.ZCLauncherActivity</code>
       on the tablet. On a device with the kiosk lock (section 9) lift the lock first.</p>
 
+      <h3>What you see next: "Pair this screen"</h3>
+      <p>Within seconds the player fills the screen with a <strong>Pair this screen</strong> page: a QR code and a
+      short device code. That is normal for a new install (and after any reinstall).</p>
+      <ol>
+        <li>Scan the QR with your phone (or open the dashboard and enter the device code).</li>
+        <li>Confirm the screen in the dashboard.</li>
+        <li>The ads start within a few seconds; the QR never comes back unless the screen is unpaired.</li>
+      </ol>
+      <p>From version 1.5.7 the player also <strong>pins itself</strong> at this point (no status bar, no way out) — see
+      section 9 for the technician mode that lifts it.</p>
+
       <h3>Player behaviour checklist</h3>
       <p>What the app is built to do — check it after the first boot:</p>
       <ul>
@@ -867,7 +878,8 @@ adb logcat -d | findstr /i "device owner"      <span class="c">:: expect: [Andro
       update check, every 5 minutes and about 30 s after each start. Nothing is set up on the box for
       this. A box on 1.4.0 or older does not appear at all.</p>
       <ol>
-        <li>The first report registers the box as a <strong>pending</strong> device. Approve it in the panel
+        <li>The first report registers the box as a <strong>pending</strong> device. The panel is run by the office:
+        if you do not have access, send the device's serial (below) to the person who does. Approve it in the panel
         like a Pi; from then on it counts as online while it has reported in the last 15 minutes.</li>
         <li>The panel's <em>Restart player</em> button relaunches the app; <em>Reboot device</em> only works
         while the player is the box's device owner (section 8.1).</li>
@@ -1031,10 +1043,10 @@ adb shell cat /sys/class/thermal/thermal_zone0/temp</code></pre><button class="c
         <li>Reboot, confirm it starts fullscreen in portrait</li>
         <li><span>Pinned <small><code>KIOSK_STATUS</code> says <code>lock_wanted=true pinned=true</code> (version 1.5.7 or newer)</small></span></li>
         <li><span>Confirm the update check reaches our server <small><code>adb logcat -s theirlnetwork.update</code> shows a check with no error</small></span></li>
-        <li><span>Approve the device in the IoT panel and name it <small>it appears as pending within a minute or two; find it by the serial from <code>TELEMETRY_SERIAL</code> (section 8.5)</small></span></li>
+        <li><span>Get the device approved in the IoT panel <small>read the serial with <code>TELEMETRY_SERIAL</code> (section 8.5) and send it to whoever runs the panel; it appears there as pending within a minute or two</small></span></li>
         <li><span>Confirm the panel shows it as <em>signed</em> <small>within two reports of approval; <code>TELEMETRY_STATUS</code> says <code>signing=true</code></small></span></li>
         <li><span>Set the venue's time zone <small><code>SET_TIMEZONE</code> over ADB (section 9); never leave the tablet on <code>Asia/Shanghai</code></small></span></li>
-        <li>Pair the screen from the dashboard with the code on the display; confirm video plays smoothly (section 10)</li>
+        <li><span>Pair the screen <small>scan the "Pair this screen" QR with your phone and confirm in the dashboard (section 7); then confirm video plays smoothly (section 10)</small></span></li>
         <li><span>Venue Wi-Fi saved <small>or joined on site in technician mode</small></span></li>
         <li><span>Record the panel serial in our fleet list</span></li>
         <li><span><strong>Switch ADB off — last step</strong> <small><span class="dev">Tablet</span> <code>adb shell settings put global adb_wifi_enabled 0</code> · <span class="dev">Venue box</span> Developer options → turn off USB debugging and network ADB</small></span></li>
@@ -1172,7 +1184,7 @@ adb shell settings put global adb_wifi_enabled 0</code></pre><button class="copy
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 50 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 51 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   <p id="sr-live" class="sr" aria-live="polite"></p>
