@@ -479,7 +479,7 @@
         <tr><td>Android</td><td>15</td><td>11</td></tr>
         <tr><td>Screen</td><td>1080×1920 portrait; HDMI out mirrors it</td><td>1920×1080 LVDS panel mounted portrait</td></tr>
         <tr><td>Battery</td><td><strong>no</strong> — it switches off when unplugged (Android shows a fake 50 % battery; ignore it)</td><td>no</td></tr>
-        <tr><td>Getting ADB</td><td>Wi-Fi only (wireless debugging + pairing code); its USB-C is host-only</td><td>network ADB on port 5555, or a USB cable to the OTG port</td></tr>
+        <tr><td>Getting ADB</td><td>Wi-Fi only (wireless debugging + pairing code), set up on the tablet with a <strong>USB mouse</strong> through an OTG adapter; its USB-C is host-only</td><td>network ADB on port 5555, or a USB cable to the OTG port</td></tr>
         <tr><td>Factory launcher</td><td><code>com.zckj.zclauncher</code></td><td><code>com.softwinner.launcher</code></td></tr>
         <tr><td>Factory apps removed</td><td><code>com.zckj.zctest</code> (test app)</td><td><code>com.adviewer</code> (ad app)</td></tr>
         <tr><td>Factory time zone</td><td><code>Asia/Shanghai</code> — always set the venue's</td><td>—</td></tr>
@@ -575,9 +575,13 @@
     <div class="foldbody">
       <div class="only" data-dev="tablet">
       <h3><span class="dev">Tablet</span></h3>
+      <div class="note"><strong>You need a USB mouse for these steps</strong>, plugged into the tablet through a
+      <strong>USB-C OTG adapter</strong> (USB-C plug → USB-A socket). The setup screens, the Wi-Fi and Developer options
+      are all done on the tablet itself, and its touchscreen may not respond — a mouse pointer appears the moment it is
+      plugged in. A keyboard on the same adapter (or a USB hub) makes typing the Wi-Fi password easier. After step 7
+      everything is done from the computer and the mouse can be unplugged.</div>
       <ol>
-        <li>Power on. If the touchscreen does not respond, plug a <strong>USB mouse</strong> in through a
-          <strong>USB-C OTG adapter</strong> (USB-C plug → USB-A socket) — a pointer appears at once.</li>
+        <li>Plug in the <strong>mouse</strong> (through the OTG adapter) and power on.</li>
         <li>Go through Android's setup screens. <strong>Do not add a Google or any other account</strong> —
           the device owner (section 8) can only be set on a tablet with no accounts.</li>
         <li>Join the Wi-Fi the computer is on: <em>Settings → Network &amp; internet → Internet</em>.</li>
@@ -1034,7 +1038,7 @@ adb shell cat /sys/class/thermal/thermal_zone0/temp</code></pre><button class="c
         </ol>
       </div>
       <ul class="check">
-        <li><span>ADB connected <small><span class="dev">Venue box</span> network ADB (section 4) · <span class="dev">Tablet</span> wireless debugging, no account added during setup</small></span></li>
+        <li><span>ADB connected <small><span class="dev">Tablet</span> USB mouse + OTG adapter for the on-screen steps, wireless debugging, no account added during setup · <span class="dev">Venue box</span> network ADB (section 4)</small></span></li>
         <li><span>Factory apps off <small><span class="dev">Venue box</span> <code>com.adviewer</code> · <span class="dev">Tablet</span> <code>com.zckj.zctest</code></small></span></li>
         <li><span><code>adb install <span data-apk></span></code></span></li>
         <li><span>Remove all accounts <small>Settings → Accounts — device owner refuses while one exists</small></span></li>
@@ -1184,7 +1188,7 @@ adb shell settings put global adb_wifi_enabled 0</code></pre><button class="copy
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 51 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 52 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   <p id="sr-live" class="sr" aria-live="polite"></p>
