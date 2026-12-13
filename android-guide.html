@@ -366,6 +366,9 @@
   .switch a:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
   .switch svg { flex: none; }
   section[id] { scroll-margin-top: 4.5rem; }
+  .note.ship { border-left-color: var(--accent); background: var(--accent-soft); margin-top: 0; }
+  .note.ship ol { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+  .note.ship li { margin: 0.3rem 0; }
 </style>
 <a class="skip" href="#main">Skip to the guide</a>
 <header class="topbar">
@@ -996,6 +999,19 @@ adb shell cat /sys/class/thermal/thermal_zone0/temp</code></pre><button class="c
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
     <div class="foldbody">
+      <div class="note ship">
+        <strong>Before it goes to a customer — the three steps people forget:</strong>
+        <ol>
+          <li><strong>Set the venue's time zone.</strong> A bench device still runs on whatever it was tested with
+            (the first tablet: <code>Asia/Makassar</code>; a new one: the factory <code>Asia/Shanghai</code>). The weekly
+            reboot and the night-time update window follow it — set it with the panel's <em>Set time zone</em>
+            (section 9).</li>
+          <li><strong>Save the venue's Wi-Fi.</strong> The device only knows the networks it has joined. Join the
+            venue's before it leaves, or plan to do it on site in technician mode (section 9).</li>
+          <li><strong>Switch ADB off — last.</strong> It stays on while we work on the device; turning it off is the
+            final step, because after it the device can only be reached through the fleet panel (why, below).</li>
+        </ol>
+      </div>
       <ul class="check">
         <li><span>ADB connected <small><span class="dev">Venue box</span> network ADB (section 4) · <span class="dev">Tablet</span> wireless debugging, no account added during setup</small></span></li>
         <li><span>Factory apps off <small><span class="dev">Venue box</span> <code>com.adviewer</code> · <span class="dev">Tablet</span> <code>com.zckj.zctest</code></small></span></li>
@@ -1147,7 +1163,7 @@ adb shell settings put global adb_wifi_enabled 0</code></pre><button class="copy
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 46 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 47 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   <p id="sr-live" class="sr" aria-live="polite"></p>
