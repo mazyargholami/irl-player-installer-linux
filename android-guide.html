@@ -381,11 +381,11 @@
   </p>
   <h1>Set up an <em>Android screen</em>.</h1>
   <p class="lede">
-    One guide for every Android device we have set up — the <strong>RK3568 venue box</strong> and the
-    <strong>ZC-3588A tablet</strong>: getting ADB onto it, removing the factory apps, installing the IRL Player as
+    One guide for every Android device we have set up — the <strong>ZC-3588A tablet</strong> (in use now) and the
+    <strong>RK3568 venue box</strong>: getting ADB onto it, removing the factory apps, installing the IRL Player as
     the Home app and device owner (so it updates itself and the office runs it from the fleet panel), the kiosk
     lock, the decoder each device uses and how to test it, and the checklist before it ships. Steps that differ
-    between the devices are marked <span class="dev">Venue box</span> or <span class="dev">Tablet</span>.
+    between the devices are marked <span class="dev">Tablet</span> or <span class="dev">Venue box</span>.
     For a plain "put the app on any Android device" walkthrough, use the
     <a href="index.html#android">Android section of the main guide</a>.
   </p>
@@ -396,13 +396,13 @@
     <span class="meta">File name: <code data-apk></code></span>
   </div>
   <div class="picker" role="group" aria-label="Show the steps for">
-    <button type="button" class="pick" data-pick="box" aria-pressed="false">
-      <svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><rect x="3" y="2" width="28" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="8" y="7" width="18" height="26" rx="1" fill="currentColor" opacity=".18"/><path d="M12 42h10M17 38v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-      <span><b>Venue box</b><small>YS-M68 · RK3568 · Android 11 · 18.5" portrait panel</small></span>
-    </button>
     <button type="button" class="pick" data-pick="tablet" aria-pressed="false">
       <svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><rect x="4" y="2" width="26" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="8" y="7" width="18" height="28" rx="1" fill="currentColor" opacity=".18"/><circle cx="17" cy="38.5" r="1.6" fill="currentColor"/></svg>
       <span><b>Tablet</b><small>ZC-3588A · RK3588 · Android 15 · mains powered</small></span>
+    </button>
+    <button type="button" class="pick" data-pick="box" aria-pressed="false">
+      <svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><rect x="3" y="2" width="28" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="8" y="7" width="18" height="26" rx="1" fill="currentColor" opacity=".18"/><path d="M12 42h10M17 38v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span><b>Venue box</b><small>YS-M68 · RK3568 · Android 11 · 18.5" portrait panel</small></span>
     </button>
     <button type="button" class="pick all" data-pick="all" aria-pressed="true">
       <span><b>All devices</b><small>show every step</small></span>
@@ -455,27 +455,41 @@
     <summary>
       <span>
         <h2><span class="num">1</span>Devices we've set up</h2>
-        <p class="sub">The two Android devices, side by side, and what is inside them.</p>
+        <p class="sub">The two Android devices, side by side — the tablet first, it is the one in use now.</p>
       </span>
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
     <div class="foldbody">
       <div class="tbl"><table>
-        <tr><th></th><th>Venue box</th><th>Tablet</th></tr>
-        <tr><td>Model</td><td><strong>YS-M68</strong> board in an 18.5" display</td><td><strong>ZC-3588A</strong> (<code>rk3588_u</code>)</td></tr>
-        <tr><td>SoC</td><td>Rockchip <strong>RK3568</strong>, 4× Cortex-A55</td><td>Rockchip <strong>RK3588</strong>, 8 cores (4× 2.26 + 4× 1.8 GHz)</td></tr>
-        <tr><td>Android</td><td>11</td><td>15</td></tr>
-        <tr><td>Screen</td><td>1920×1080 LVDS panel mounted portrait</td><td>1080×1920 portrait; HDMI out mirrors it</td></tr>
-        <tr><td>Battery</td><td>no</td><td><strong>no</strong> — it switches off when unplugged (Android shows a fake 50 % battery; ignore it)</td></tr>
-        <tr><td>Getting ADB</td><td>network ADB on port 5555, or a USB cable to the OTG port</td><td>Wi-Fi only (wireless debugging + pairing code); its USB-C is host-only</td></tr>
-        <tr><td>Factory launcher</td><td><code>com.softwinner.launcher</code></td><td><code>com.zckj.zclauncher</code></td></tr>
-        <tr><td>Factory apps removed</td><td><code>com.adviewer</code> (ad app)</td><td><code>com.zckj.zctest</code> (test app)</td></tr>
-        <tr><td>Factory time zone</td><td>—</td><td><code>Asia/Shanghai</code> — always set the venue's</td></tr>
-        <tr><td>Decoder in use</td><td>CPU (hardware decoder turns zones green)</td><td><strong>Hardware</strong> since 1.5.8 (passed the two-zone test)</td></tr>
-        <tr><td>Set up</td><td>since 2026-09, in venues</td><td>first unit 2026-12-13, on the bench</td></tr>
+        <tr><th></th><th>Tablet</th><th>Venue box</th></tr>
+        <tr><td>Model</td><td><strong>ZC-3588A</strong> (<code>rk3588_u</code>)</td><td><strong>YS-M68</strong> board in an 18.5" display</td></tr>
+        <tr><td>SoC</td><td>Rockchip <strong>RK3588</strong>, 8 cores (4× 2.26 + 4× 1.8 GHz)</td><td>Rockchip <strong>RK3568</strong>, 4× Cortex-A55</td></tr>
+        <tr><td>Android</td><td>15</td><td>11</td></tr>
+        <tr><td>Screen</td><td>1080×1920 portrait; HDMI out mirrors it</td><td>1920×1080 LVDS panel mounted portrait</td></tr>
+        <tr><td>Battery</td><td><strong>no</strong> — it switches off when unplugged (Android shows a fake 50 % battery; ignore it)</td><td>no</td></tr>
+        <tr><td>Getting ADB</td><td>Wi-Fi only (wireless debugging + pairing code); its USB-C is host-only</td><td>network ADB on port 5555, or a USB cable to the OTG port</td></tr>
+        <tr><td>Factory launcher</td><td><code>com.zckj.zclauncher</code></td><td><code>com.softwinner.launcher</code></td></tr>
+        <tr><td>Factory apps removed</td><td><code>com.zckj.zctest</code> (test app)</td><td><code>com.adviewer</code> (ad app)</td></tr>
+        <tr><td>Factory time zone</td><td><code>Asia/Shanghai</code> — always set the venue's</td><td>—</td></tr>
+        <tr><td>Decoder in use</td><td><strong>Hardware</strong> since 1.5.8 (passed the two-zone test)</td><td>CPU (hardware decoder turns zones green)</td></tr>
+        <tr><td>Set up</td><td>first unit 2026-12-13, on the bench</td><td>since 2026-09, in venues</td></tr>
       </table></div>
       <p>Every command in this guide was run on these devices. Steps that only apply to one of them are
       marked <span class="dev">Venue box</span> or <span class="dev">Tablet</span>; everything else is the same on both.</p>
+
+      <div class="only" data-dev="tablet">
+      <h3><span class="dev">Tablet</span> hardware</h3>
+      <div class="tbl"><table>
+        <tr><th>Part</th><th>What it is</th></tr>
+        <tr><td>Model</td><td><strong>ZC-3588A</strong> (<code>product rk3588_u</code>)</td></tr>
+        <tr><td>SoC</td><td><strong>Rockchip RK3588</strong>, 8 cores, ARM64, 4 GB memory</td></tr>
+        <tr><td>OS</td><td><strong>Android 15</strong> (API 35), no Google Play Services</td></tr>
+        <tr><td>Screen</td><td>1080×1920 portrait, 60 Hz; the HDMI output mirrors it</td></tr>
+        <tr><td>Power</td><td>Mains only — <strong>no battery</strong>; it switches off the moment it is unplugged. Android's battery screen shows a made-up 50 % from the kernel's test driver (<code>test_battery</code>): ignore it</td></tr>
+        <tr><td>USB-C</td><td><strong>Host only</strong> — it powers what you plug in (mouse, keyboard, stick) and never shows up on a computer</td></tr>
+        <tr><td>Vendor apps</td><td><code>com.zckj.zclauncher</code> (launcher), <code>com.zckj.updaterom</code> (firmware updater), <code>com.zckj.zctest</code> (factory test app)</td></tr>
+      </table></div>
+      </div>
 
       <div class="only" data-dev="box">
       <h3><span class="dev">Venue box</span> hardware</h3>
@@ -499,20 +513,6 @@
         <li><strong>ABI:</strong> <code>arm64-v8a</code></li>
         <li><strong>No Google Play Services</strong> — avoid Firebase push, Maps, Google sign-in</li>
       </ul>
-      </div>
-
-      <div class="only" data-dev="tablet">
-      <h3><span class="dev">Tablet</span> hardware</h3>
-      <div class="tbl"><table>
-        <tr><th>Part</th><th>What it is</th></tr>
-        <tr><td>Model</td><td><strong>ZC-3588A</strong> (<code>product rk3588_u</code>)</td></tr>
-        <tr><td>SoC</td><td><strong>Rockchip RK3588</strong>, 8 cores, ARM64, 4 GB memory</td></tr>
-        <tr><td>OS</td><td><strong>Android 15</strong> (API 35), no Google Play Services</td></tr>
-        <tr><td>Screen</td><td>1080×1920 portrait, 60 Hz; the HDMI output mirrors it</td></tr>
-        <tr><td>Power</td><td>Mains only — <strong>no battery</strong>; it switches off the moment it is unplugged. Android's battery screen shows a made-up 50 % from the kernel's test driver (<code>test_battery</code>): ignore it</td></tr>
-        <tr><td>USB-C</td><td><strong>Host only</strong> — it powers what you plug in (mouse, keyboard, stick) and never shows up on a computer</td></tr>
-        <tr><td>Vendor apps</td><td><code>com.zckj.zclauncher</code> (launcher), <code>com.zckj.updaterom</code> (firmware updater), <code>com.zckj.zctest</code> (factory test app)</td></tr>
-      </table></div>
       </div>
     </div>
     </details>
@@ -561,21 +561,6 @@
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
     <div class="foldbody">
-      <div class="only" data-dev="box">
-      <h3><span class="dev">Venue box</span></h3>
-      <p>On the display:</p>
-      <ol>
-        <li><strong>Settings → About device</strong> → tap <strong>Build number</strong> 7 times.</li>
-        <li>Go back → <strong>Developer options</strong>.</li>
-        <li>Turn on <strong>USB debugging</strong>.</li>
-        <li>Turn on <strong>network ADB</strong> / <strong>Wireless debugging</strong> if present.</li>
-      </ol>
-      <div class="note"><strong>If tapping Build number does nothing</strong>, Developer options may
-      already be enabled (check Settings → System), or the firmware has it locked. In that
-      case ask Yisheng how to unlock ADB on the YS-M68 — they usually send a code or a
-      small APK.</div>
-      </div>
-
       <div class="only" data-dev="tablet">
       <h3><span class="dev">Tablet</span></h3>
       <ol>
@@ -593,6 +578,21 @@
       laptop's: two hosts on one cable do not talk, the tablet even starts charging the laptop. Phone-as-mouse apps and
       Bluetooth mice do not help either — both need a tap on the tablet to pair. Wi-Fi is the way in.</div>
       </div>
+
+      <div class="only" data-dev="box">
+      <h3><span class="dev">Venue box</span></h3>
+      <p>On the display:</p>
+      <ol>
+        <li><strong>Settings → About device</strong> → tap <strong>Build number</strong> 7 times.</li>
+        <li>Go back → <strong>Developer options</strong>.</li>
+        <li>Turn on <strong>USB debugging</strong>.</li>
+        <li>Turn on <strong>network ADB</strong> / <strong>Wireless debugging</strong> if present.</li>
+      </ol>
+      <div class="note"><strong>If tapping Build number does nothing</strong>, Developer options may
+      already be enabled (check Settings → System), or the firmware has it locked. In that
+      case ask Yisheng how to unlock ADB on the YS-M68 — they usually send a code or a
+      small APK.</div>
+      </div>
     </div>
     </details>
   </section>
@@ -607,6 +607,20 @@
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
     <div class="foldbody">
+      <div class="only" data-dev="tablet">
+      <h3><span class="dev">Tablet</span></h3>
+      <p>With the two addresses from section 3 (the first unit's shown):</p>
+      <div class="codebox"><pre><code>adb pair <span data-f="ip">192.168.0.115</span>:<span data-f="pport">44195</span> <span data-f="code">164225</span>
+adb connect <span data-f="ip">192.168.0.115</span>:<span data-f="port">33465</span>
+adb devices -l</code></pre><button class="copy" type="button">Copy</button></div>
+      <p>The tablet is listed as <code>device ... model:ZC_3588A</code>, and its Wireless debugging screen lists the
+      computer under <em>Paired devices</em>. Pairing is remembered; next time only <code>adb connect</code> — but
+      both ports <strong>change after a reboot or a Wi-Fi change</strong>, so read them again on that screen.</p>
+      <p>A screenshot proves the link (the tablet has two displays; use the first id):</p>
+      <div class="codebox"><pre><code>adb shell dumpsys SurfaceFlinger --display-id
+adb exec-out screencap -p -d &lt;first display id&gt; &gt; screen.png</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+
       <div class="only" data-dev="box">
       <h3><span class="dev">Venue box</span></h3>
       <h4>Over the network (easiest)</h4>
@@ -625,20 +639,6 @@ adb devices</code></pre><button class="copy" type="button">Copy</button></div>
         <tr><td><code>device not found</code></td><td>Wrong IP, or the board changed IP via DHCP — check Settings again</td></tr>
         <tr><td><code>offline</code></td><td><code>adb disconnect</code> then <code>adb connect</code> again</td></tr>
       </table></div>
-      </div>
-
-      <div class="only" data-dev="tablet">
-      <h3><span class="dev">Tablet</span></h3>
-      <p>With the two addresses from section 3 (the first unit's shown):</p>
-      <div class="codebox"><pre><code>adb pair <span data-f="ip">192.168.0.115</span>:<span data-f="pport">44195</span> <span data-f="code">164225</span>
-adb connect <span data-f="ip">192.168.0.115</span>:<span data-f="port">33465</span>
-adb devices -l</code></pre><button class="copy" type="button">Copy</button></div>
-      <p>The tablet is listed as <code>device ... model:ZC_3588A</code>, and its Wireless debugging screen lists the
-      computer under <em>Paired devices</em>. Pairing is remembered; next time only <code>adb connect</code> — but
-      both ports <strong>change after a reboot or a Wi-Fi change</strong>, so read them again on that screen.</p>
-      <p>A screenshot proves the link (the tablet has two displays; use the first id):</p>
-      <div class="codebox"><pre><code>adb shell dumpsys SurfaceFlinger --display-id
-adb exec-out screencap -p -d &lt;first display id&gt; &gt; screen.png</code></pre><button class="copy" type="button">Copy</button></div>
       </div>
     </div>
     </details>
@@ -683,6 +683,14 @@ adb shell pm list packages -f        <span class="c">:: with APK file paths</spa
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
     <div class="foldbody">
+      <div class="only" data-dev="tablet">
+      <h3><span class="dev">Tablet</span>: the factory test app</h3>
+      <p>Nothing advertises on the tablet; only the vendor's test app is switched off (reversible with <code>pm enable</code>).
+      Leave the launcher and <code>com.zckj.updaterom</code> alone — the player replaces the launcher as Home (section 7),
+      and the firmware updater is held to the night window by the kiosk policy (section 9).</p>
+      <div class="codebox"><pre><code>adb shell pm disable-user --user 0 com.zckj.zctest</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
+
       <div class="only" data-dev="box">
       <h3><span class="dev">Venue box</span>: the factory ad app</h3>
       <div class="note"><strong>Always check it is not the launcher first.</strong> If you remove the
@@ -708,14 +716,6 @@ adb shell pm enable com.adviewer</code></pre><button class="copy" type="button">
       to run persistently from boot. If <code>disable-user</code> fails with "cannot disable a
       protected package", use <code>pm uninstall --user 0</code> instead — it usually works
       where disable doesn't.</div>
-      </div>
-
-      <div class="only" data-dev="tablet">
-      <h3><span class="dev">Tablet</span>: the factory test app</h3>
-      <p>Nothing advertises on the tablet; only the vendor's test app is switched off (reversible with <code>pm enable</code>).
-      Leave the launcher and <code>com.zckj.updaterom</code> alone — the player replaces the launcher as Home (section 7),
-      and the firmware updater is held to the night window by the kiosk policy (section 9).</p>
-      <div class="codebox"><pre><code>adb shell pm disable-user --user 0 com.zckj.zctest</code></pre><button class="copy" type="button">Copy</button></div>
       </div>
     </div>
     </details>
@@ -940,11 +940,6 @@ adb logcat -d -s theirlnetwork.kiosk</code></pre><button class="copy" type="butt
       <h3>What each device uses</h3>
       <div class="tbl"><table>
         <tr><th>Device</th><th>Decoder in the published app</th><th>Why, and what was measured</th></tr>
-        <tr><td><span class="dev">Venue box</span> RK3568</td><td><strong>CPU</strong></td>
-          <td>Its hardware decoder turned a creative uploaded straight from the dashboard into a flat green picture
-          (2026-09-24), and with two video zones even the CMS's own renditions came up green on top and black below
-          (1.5.2, 2026-09-28). Since 1.5.3 every file is decoded on the CPU; confirmed smooth by eye at the venue.
-          If a zone ever goes green or black, roll back to <strong>1.5.1</strong> (<code>adb install -r -d</code>) and report the creative's URL.</td></tr>
         <tr><td><span class="dev">Tablet</span> RK3588</td><td><strong>Hardware</strong>, per file, since 1.5.8 (CPU for anything that is not plain 8-bit H.264)</td>
           <td>Three-zone layout, 25 fps H.264, 2026-12-13 — CPU decoder: <strong>1.2 %</strong> of frames late,
           the player using ~1.4 of 8 cores, 50 °C, smooth to the eye. A hardware-decoder test build on the same
@@ -952,6 +947,11 @@ adb logcat -d -s theirlnetwork.kiosk</code></pre><button class="copy" type="butt
           <strong>0.6 %</strong> late, ~1.1 cores; then 2.5 hours on the same layout with four decoders open and
           steady. Passed — so from 1.5.8 the app uses it on every RK3588. Boot line:
           <code>[Video] decoder: software (Rockchip), auto-safe per file for 8-bit H.264</code>.</td></tr>
+        <tr><td><span class="dev">Venue box</span> RK3568</td><td><strong>CPU</strong></td>
+          <td>Its hardware decoder turned a creative uploaded straight from the dashboard into a flat green picture
+          (2026-09-24), and with two video zones even the CMS's own renditions came up green on top and black below
+          (1.5.2, 2026-09-28). Since 1.5.3 every file is decoded on the CPU; confirmed smooth by eye at the venue.
+          If a zone ever goes green or black, roll back to <strong>1.5.1</strong> (<code>adb install -r -d</code>) and report the creative's URL.</td></tr>
       </table></div>
       <p>Hardware decoding is only switched on for a chip after it passes the test below <em>and</em> a soak of at
       least a day on a real layout. Until then the CPU path is the safe one: slower, but it never shows a wrong picture.</p>
@@ -1147,7 +1147,7 @@ adb shell settings put global adb_wifi_enabled 0</code></pre><button class="copy
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 45 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 46 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   <p id="sr-live" class="sr" aria-live="polite"></p>
