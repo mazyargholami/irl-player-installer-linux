@@ -369,6 +369,13 @@
   .note.ship { border-left-color: var(--accent); background: var(--accent-soft); margin-top: 0; }
   .note.ship ol { margin: 0.5rem 0 0; padding-left: 1.3rem; }
   .note.ship li { margin: 0.3rem 0; }
+  .toolbox { display: grid; gap: 0.8rem; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px;
+             padding: 1rem 1.1rem; margin: 1.4rem 0 0; }
+  .toolbox strong { display: block; font-size: 1.02rem; }
+  .toolbox span, .toolbox small { color: var(--muted); }
+  .toolbtns { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .btn.tool { background: var(--card); color: var(--ink); border: 1.5px solid var(--line); min-height: 2.6rem; }
+  .btn.tool.mine { background: var(--accent); color: #fff; border-color: var(--accent); }
 </style>
 <a class="skip" href="#main">Skip to the guide</a>
 <header class="topbar">
@@ -397,6 +404,21 @@
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>
       <span>Download IRL Player for Android (version <span data-apk-version></span>)</span></a>
     <span class="meta">File name: <code data-apk></code></span>
+  </div>
+  <div class="toolbox" id="setup-tool">
+    <div>
+      <strong>Prefer buttons to commands? Use the IRL Setup Tool.</strong>
+      <span>A desktop app that does this whole guide: connect the tablet by scanning a QR, then one button installs and sets
+      up the player, plus the ship steps, service tools and the playback test. Version <span data-tool-version></span>;
+      it downloads Google's ADB by itself on first run.</span>
+    </div>
+    <div class="toolbtns">
+      <a class="btn tool" data-os="windows" href="#" download>Windows</a>
+      <a class="btn tool" data-os="macos" href="#" download>macOS</a>
+      <a class="btn tool" data-os="linux" href="#" download>Linux</a>
+    </div>
+    <small>Not code-signed yet: Windows may say "Windows protected your PC" (More info → Run anyway); on macOS right-click the
+    app → Open the first time. The tablet still needs a USB mouse for its own first steps (section 3).</small>
   </div>
   <div class="picker" role="group" aria-label="Show the steps for">
     <button type="button" class="pick" data-pick="tablet" aria-pressed="false">
@@ -1188,7 +1210,7 @@ adb shell settings put global adb_wifi_enabled 0</code></pre><button class="copy
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 52 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 53 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   <p id="sr-live" class="sr" aria-live="polite"></p>
@@ -1201,6 +1223,21 @@ adb shell settings put global adb_wifi_enabled 0</code></pre><button class="copy
   // means: drop the file, its .sha1 and CI's update.json in packages/android-arm64/,
   // bump this constant, and the matching link + version text in index.html. Keep it in step with the
   // "android-apk" link in index.html.
+  // The IRL Setup Tool (repo irl-setup-tool): one place for its version.
+  // A new release means: drop its three files in packages/setup-tool/ as
+  // irl-setup-tool-<version>-{windows-x64.zip,macos.zip,linux-x64.tar.gz}
+  // and bump this.
+  var SETUP_TOOL_VERSION = '0.1.0';
+  (function () {
+    var files = { windows: 'windows-x64.zip', macos: 'macos.zip', linux: 'linux-x64.tar.gz' };
+    var ua = navigator.userAgent, mine = /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'macos' : /Linux|X11/.test(ua) ? 'linux' : null;
+    document.querySelectorAll('[data-tool-version]').forEach(function (n) { n.textContent = SETUP_TOOL_VERSION; });
+    document.querySelectorAll('a.tool[data-os]').forEach(function (a) {
+      a.setAttribute('href', 'packages/setup-tool/irl-setup-tool-' + SETUP_TOOL_VERSION + '-' + files[a.dataset.os]);
+      if (a.dataset.os === mine) { a.classList.add('mine'); a.textContent = 'Download for ' + a.textContent; }
+    });
+  })();
+
   var APK_VERSION = '1.5.9';
   (function () {
     var file = 'irl-player_' + APK_VERSION + '_arm64.apk';
