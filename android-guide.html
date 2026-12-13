@@ -412,6 +412,15 @@
     </button>
   </div>
   <p class="picked" aria-live="polite"></p>
+  <div class="note ship" role="note">
+    <strong>Before a device goes to a customer:</strong>
+    <ol>
+      <li>set the venue's <strong>time zone</strong> (panel → <em>Set time zone</em>),</li>
+      <li>save the venue's <strong>Wi-Fi</strong>,</li>
+      <li>switch <strong>ADB off — last</strong>.</li>
+    </ol>
+    <a href="#checklist">The full ship checklist →</a>
+  </div>
   <form class="fields" id="fields" autocomplete="off" onsubmit="return false" aria-labelledby="fields-h">
     <span class="fields-h" id="fields-h">Your device <small>— type its details once; every command below fills them in, and Copy copies the filled-in version</small></span>
     <label><span>IP address</span><input data-in="ip" inputmode="decimal" placeholder="192.168.0.115" spellcheck="false"></label>
@@ -1163,7 +1172,7 @@ adb shell settings put global adb_wifi_enabled 0</code></pre><button class="copy
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 48 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 49 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   <p id="sr-live" class="sr" aria-live="polite"></p>
