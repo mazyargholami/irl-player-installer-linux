@@ -265,7 +265,8 @@
     remove its factory advertising app, install the IRL Player as the Home app, make it the
     device owner so it updates itself, and hand it over ready to pair. Written for a technician with a Windows PC on the
     same network. For a plain "put the app on any Android device" walkthrough, use
-    the <a href="index.html#android">Android section of the main guide</a>.
+    the <a href="index.html#android">Android section of the main guide</a>. For the ZC-3588A tablet (RK3588, Android 15), use the
+    <a href="tablet-guide.html">tablet guide</a>.
   </p>
   <div class="dl">
     <a class="btn" id="android-apk" href="#" download>
@@ -746,7 +747,7 @@ adb reboot                                   <span class="c">:: reboot the board
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 40 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 41 · Android app <span data-apk-version></span></span>
   </footer>
 </div>
 
@@ -754,7 +755,7 @@ adb reboot                                   <span class="c">:: reboot the board
   // ONE place for the Android build's version. Every file name, download link,
   // URL and command on this page is filled in from it, so a new APK release
   // means: drop the file, its .sha1 and CI's update.json in packages/android-arm64/,
-  // bump this constant, and the matching link + version text in index.html. Keep it in step with the
+  // bump this constant (here AND in tablet-guide.html), and the matching link + version text in index.html. Keep it in step with the
   // "android-apk" link in index.html.
   var APK_VERSION = '1.5.7';
   (function () {
