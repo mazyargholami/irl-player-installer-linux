@@ -348,6 +348,20 @@
   .switch svg { flex: none; }
   section[id] { scroll-margin-top: 4.5rem; }
   a.pill { text-decoration: none; color: var(--accent-ink); }
+  .devcards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin: 0.2rem 0 0; }
+  .devcard {
+    display: flex; align-items: center; gap: 0.85rem; text-decoration: none; color: var(--ink);
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 0.9rem 1rem;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .devcard:hover { border-color: var(--accent-ink); transform: translateY(-1px); }
+  .devcard:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+  .devcard svg { flex: none; color: var(--accent-ink); }
+  .devcard b { display: block; font-size: 1rem; }
+  .devcard small { display: block; color: var(--muted); font-size: 0.8rem; line-height: 1.35; margin-top: 0.1rem; font-weight: 500; }
+  .devcard em { display: block; font-style: normal; color: var(--accent-ink); font-size: 0.85rem; margin-top: 0.3rem; }
+  @media (max-width: 640px) { .devcards { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .devcard { transition: none; } }
   a.pill:hover { border-color: var(--accent-ink); }
 </style>
 
@@ -394,7 +408,7 @@
        the Android pill is static for good (the APK is not an installer platform). -->
   <div class="pills" id="platform-pills">
     <span class="pill ok">Raspberry Pi CM5, Pi 5, 4, 3, Zero 2 W · Raspberry Pi OS 64-bit (Lite or Desktop)</span>
-    <a class="pill ok" id="android-pill" href="android-guide.html">Android · the venue box, the ZC-3588A tablet or any 64-bit Android device · open the Android guide →</a>
+    <a class="pill ok" id="android-pill" href="android-guide.html">Android · RK3568 venue box · ZC-3588A tablet · open the Android guide →</a>
     <span class="pill soon">More Linux devices coming soon</span>
   </div>
 
@@ -546,25 +560,36 @@
       <span>
         <h2>Have an Android device instead?</h2>
         <p class="sub">
-          The same player also comes as an Android app. It is made for the RK3568
-          venue box (Android 11), but any 64-bit Android device works the same way: a
-          TV box, a tablet, a phone-sized screen. No command line: get one file onto
-          the device (USB stick, or download it right there), install it, and make it
-          the Home app. The steps below say "box" — read it as your device.
+          The same player also comes as an Android app, set up and tested on our two
+          Android devices: the <strong>RK3568 venue box</strong> and the
+          <strong>ZC-3588A tablet</strong>. Each has its own technician guide below.
+          Other 64-bit Android devices work the same way — the quick steps underneath
+          get the app onto any of them.
         </p>
       </span>
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
     <div class="foldbody">
+    <div class="devcards">
+      <a class="devcard" href="android-guide.html?device=box#devices">
+        <svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><rect x="3" y="2" width="28" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="8" y="7" width="18" height="26" rx="1" fill="currentColor" opacity=".18"/><path d="M12 42h10M17 38v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span><b>Venue box</b><small>YS-M68 · RK3568 · Android 11 · in venues</small><em>Open the box guide →</em></span>
+      </a>
+      <a class="devcard" href="android-guide.html?device=tablet#devices">
+        <svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><rect x="4" y="2" width="26" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="8" y="7" width="18" height="28" rx="1" fill="currentColor" opacity=".18"/><circle cx="17" cy="38.5" r="1.6" fill="currentColor"/></svg>
+        <span><b>Tablet</b><small>ZC-3588A · RK3588 · Android 15 · mains powered</small><em>Open the tablet guide →</em></span>
+      </a>
+    </div>
+    <p class="sub" style="margin:0.9rem 0 0.7rem; max-width:none;"><strong>Any other Android device:</strong> the quick steps below. They say "box" — read it as your device.</p>
     <div class="steps">
       <div class="step">
         <div>
           <h3>Download the app (on your computer, or on the box)</h3>
           <p>On your computer, download the app file and copy it onto a USB stick
           (a normal stick, formatted FAT32 or exFAT, is fine):</p>
-          <p style="margin-top:0.7rem;"><a class="btn" id="android-apk" href="packages/android-arm64/irl-player_1.5.7_arm64.apk" download>
+          <p style="margin-top:0.7rem;"><a class="btn" id="android-apk" href="packages/android-arm64/irl-player_1.5.8_arm64.apk" download>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>
-            Download IRL Player for Android (version 1.5.7)
+            Download IRL Player for Android (version 1.5.8)
           </a></p>
           <p><strong>No USB stick? Download it on the box itself.</strong> If the box has
           a web browser, open <strong>linux-player.theirlnetwork.com</strong> on it and tap
@@ -572,7 +597,7 @@
           open it from the browser's downloads list or the file manager and carry on with
           the next step.</p>
           <p>The app needs a 64-bit Android device (arm64) — that is every current
-          TV box, tablet and phone. The RK3568 venue box is what we test on; another
+          TV box, tablet and phone. The RK3568 venue box and the ZC-3588A tablet are what we test on; another
           device should behave the same. A phone is fine for a quick look, but don't
           make it the phone's Home app.</p>
         </div>
@@ -893,7 +918,7 @@
     <span>IRL Player for Linux · IRL Network</span>
     <!-- filled in live from install.sh by the script below; this text is the
          fallback if the fetch fails (e.g. viewing the file offline) -->
-    <span id="footer-versions">Guide version 44</span>
+    <span id="footer-versions">Guide version 45</span>
   </footer>
 </div>
 
