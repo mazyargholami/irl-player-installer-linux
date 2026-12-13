@@ -417,8 +417,11 @@
       <a class="btn tool" data-os="macos" href="#" download>macOS</a>
       <a class="btn tool" data-os="linux" href="#" download>Linux</a>
     </div>
-    <small>Not code-signed yet: Windows may say "Windows protected your PC" (More info → Run anyway); on macOS right-click the
-    app → Open the first time. The tablet still needs a USB mouse for its own first steps (section 3).</small>
+    <small>Not code-signed yet, so the first open shows a warning. <strong>Windows:</strong> "Windows protected your PC" →
+    <em>More info</em> → <em>Run anyway</em>. <strong>macOS:</strong> "Apple could not verify…" → <em>Done</em>, then
+    System Settings → Privacy &amp; Security → <em>Open Anyway</em> (once); or move the app to Applications and run
+    <code>xattr -dr com.apple.quarantine "/Applications/IRL Setup Tool.app"</code>. The tablet still needs a USB mouse for
+    its own first steps (section 3).</small>
   </div>
   <div class="picker" role="group" aria-label="Show the steps for">
     <button type="button" class="pick" data-pick="tablet" aria-pressed="false">
@@ -1210,7 +1213,7 @@ adb shell settings put global adb_wifi_enabled 0</code></pre><button class="copy
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 53 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 54 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   <p id="sr-live" class="sr" aria-live="polite"></p>
