@@ -1,21 +1,21 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>IRL Player for Android — Venue Box Setup Guide</title>
+<title>IRL Player for Android — Device Setup Guide</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Technician's guide for the RK3568 (YS-M68) Android venue box: enable ADB, remove the factory ad app, install the IRL Player over ADB and make it the Home app.">
+<meta name="description" content="Technician's guide for the Android devices: the RK3568 venue box and the ZC-3588A tablet — ADB, factory apps, the IRL Player as Home app and device owner, kiosk lock, decoder test, ship checklist.">
 <link rel="icon" type="image/png" href="/favicon.png?v=2">
 <link rel="apple-touch-icon" href="/apple-icon-180.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="IRL Network">
-<meta property="og:title" content="IRL Player for Android — Venue Box Setup Guide">
-<meta property="og:description" content="Set up the RK3568 Android venue box: ADB from Windows, factory app removal, install the IRL Player, deployment checklist.">
+<meta property="og:title" content="IRL Player for Android — Device Setup Guide">
+<meta property="og:description" content="Technician's guide for the Android devices: the RK3568 venue box and the ZC-3588A tablet — ADB, factory apps, the IRL Player as Home app and device owner, kiosk lock, decoder test, ship checklist.">
 <meta property="og:url" content="https://linux-player.theirlnetwork.com/android-guide.html">
 <meta property="og:image" content="https://linux-player.theirlnetwork.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="IRL Player for Android — Venue Box Setup Guide">
-<meta name="twitter:description" content="Set up the RK3568 Android venue box: ADB from Windows, factory app removal, install the IRL Player, deployment checklist.">
+<meta name="twitter:title" content="IRL Player for Android — Device Setup Guide">
+<meta name="twitter:description" content="Technician's guide for the Android devices: the RK3568 venue box and the ZC-3588A tablet — ADB, factory apps, the IRL Player as Home app and device owner, kiosk lock, decoder test, ship checklist.">
 <meta name="twitter:image" content="https://linux-player.theirlnetwork.com/og-image.png">
 <style>
   :root {
@@ -253,20 +253,101 @@
     pre { font-size: 0.78rem; padding: 0.75rem 0.85rem; }
     footer { flex-direction: column; }
   }
+  .dev { display: inline-block; font: 700 0.68rem/1 system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase;
+         color: var(--accent-ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.22rem 0.5rem; vertical-align: 0.12em; white-space: nowrap; }
+  h4 { margin: 1rem 0 0.3rem; font-size: 0.95rem; }
+
+  /* ---------- device picker ---------- */
+  .picker { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.7rem; margin: 1.6rem 0 0.4rem; }
+  .pick {
+    display: flex; align-items: center; gap: 0.85rem; text-align: left;
+    background: var(--card); color: var(--ink);
+    border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 0.85rem 1rem; font: inherit; cursor: pointer;
+    transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+  }
+  .pick svg { flex: none; color: var(--muted); transition: color .15s ease; }
+  .pick b { display: block; font-size: 1rem; }
+  .pick small { display: block; color: var(--muted); font-size: 0.8rem; line-height: 1.35; margin-top: 0.15rem; }
+  .pick:hover { border-color: var(--kbd-line); transform: translateY(-1px); }
+  .pick[aria-checked="true"] { border-color: var(--accent-ink); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .pick[aria-checked="true"] svg { color: var(--accent-ink); }
+  .pick:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+  .pick.all { justify-content: center; text-align: center; }
+  .picked { color: var(--muted); font-size: 0.88rem; margin: 0.2rem 0 0; min-height: 1.4em; }
+  body[data-dev="box"] .only[data-dev="tablet"], body[data-dev="tablet"] .only[data-dev="box"],
+  body[data-dev="box"] .only-f[data-dev="tablet"] { display: none; }
+  .only { border-left: 3px solid var(--accent-soft); padding-left: 0.9rem; margin: 0.4rem 0 0.4rem -0.95rem; }
+  body[data-dev="box"] .only, body[data-dev="tablet"] .only { border-left-color: transparent; }
+
+  /* ---------- "your device" fields ---------- */
+  .fields {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem 0.8rem; align-items: end;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0.9rem 1rem 1rem; margin: 0.8rem 0 0;
+  }
+  .fields-h { grid-column: 1 / -1; font-weight: 800; font-size: 0.92rem; }
+  .fields-h small { font-weight: 500; color: var(--muted); }
+  .fields label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+  .fields label small { font-weight: 500; }
+  .fields input {
+    font: 600 0.92rem/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink);
+    background: var(--paper); border: 1.5px solid var(--line); border-radius: 9px; padding: 0.55rem 0.65rem; width: 100%; min-width: 0;
+  }
+  .fields input:focus { outline: none; border-color: var(--accent-ink); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .fields input.bad { border-color: #D97706; }
+  .fields label.wide { grid-column: span 2; }
+  #fields-clear { justify-self: start; height: 2.4rem; }
+  code [data-f], pre [data-f] { border-bottom: 1.5px dashed var(--accent-ink); }
+  [data-f].set { border-bottom-style: solid; color: var(--accent-ink); }
+  @media (max-width: 640px) {
+    .picker { grid-template-columns: 1fr; }
+    .pick.all { justify-content: flex-start; text-align: left; }
+    .only { margin-left: 0; padding-left: 0.7rem; }
+    .fields { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ---------- two-column layout: sticky contents on wide screens ---------- */
+  .side-h { display: none; }
+  .meter, #fold-all { display: none; }
+  @media (min-width: 1180px) {
+    .wrap { max-width: 1140px; }
+    .wrap > h1, .wrap > .lede { max-width: 820px; }
+    .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 2.2rem; align-items: start; margin-top: 1.6rem; }
+    .side { position: sticky; top: 1.2rem; max-height: calc(100vh - 2.4rem); overflow-y: auto; padding-right: 0.3rem; }
+    .side-h { display: block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.5rem; }
+    .side .toc { display: flex; flex-direction: column; gap: 0.15rem; margin: 0; }
+    .side .toc a { background: none; border: 0; border-left: 2px solid var(--line); border-radius: 0; padding: 0.32rem 0.7rem; font-size: 0.86rem; color: var(--muted); box-shadow: none; }
+    .side .toc a:hover { color: var(--ink); border-left-color: var(--kbd-line); }
+    .side .toc a.on { color: var(--accent-ink); border-left-color: var(--accent-ink); }
+    .meter { display: block; margin: 1.4rem 0 0; }
+    .bar { height: 8px; border-radius: 99px; background: var(--kbd-bg); overflow: hidden; }
+    .bar i { display: block; height: 100%; background: var(--live); border-radius: 99px; transition: width .3s ease; }
+    .meter-t { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 0.35rem; }
+    #fold-all { display: inline-flex; margin-top: 1rem; }
+  }
+  .ghost { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 0.4rem 0.8rem; font: 600 0.82rem/1 inherit; font-family: inherit; cursor: pointer; }
+  .ghost:hover { color: var(--accent-ink); border-color: var(--accent-ink); }
+
+  /* ---------- interactive checklist ---------- */
+  .check li { cursor: pointer; user-select: none; transition: opacity .15s ease; }
+  .check li.done { opacity: 0.55; }
+  .check li.done::before { background: var(--live); border-color: var(--live); }
+  .check-tools { display: flex; align-items: center; gap: 0.8rem; margin: 0.9rem 0 0; color: var(--muted); font-size: 0.88rem; }
 </style>
 <div class="wrap">
   <p class="eyebrow">
     <svg width="18" height="14" viewBox="0 0 64 48" aria-hidden="true"><rect x="2" y="2" width="60" height="38" rx="7" fill="var(--accent)"/><polygon points="26,12 46,21 26,30" fill="#fff"/></svg>
-    IRL Network · Android venue box
+    IRL Network · Android devices
   </p>
-  <h1>Set up the <em>Android venue box</em>.</h1>
+  <h1>Set up an <em>Android screen</em>.</h1>
   <p class="lede">
-    Everything needed to take a stock YS-M68 display (Rockchip RK3568, Android 11),
-    remove its factory advertising app, install the IRL Player as the Home app, make it the
-    device owner so it updates itself, and hand it over ready to pair. Written for a technician with a Windows PC on the
-    same network. For a plain "put the app on any Android device" walkthrough, use
-    the <a href="index.html#android">Android section of the main guide</a>. For the ZC-3588A tablet (RK3588, Android 15), use the
-    <a href="tablet-guide.html">tablet guide</a>.
+    One guide for every Android device we have set up — the <strong>RK3568 venue box</strong> and the
+    <strong>ZC-3588A tablet</strong>: getting ADB onto it, removing the factory apps, installing the IRL Player as
+    the Home app and device owner (so it updates itself and the office runs it from the fleet panel), the kiosk
+    lock, the decoder each device uses and how to test it, and the checklist before it ships. Steps that differ
+    between the devices are marked <span class="dev">Venue box</span> or <span class="dev">Tablet</span>.
+    For a plain "put the app on any Android device" walkthrough, use the
+    <a href="index.html#android">Android section of the main guide</a>.
   </p>
   <div class="dl">
     <a class="btn" id="android-apk" href="#" download>
@@ -274,34 +355,90 @@
       <span>Download IRL Player for Android (version <span data-apk-version></span>)</span></a>
     <span class="meta">File name: <code data-apk></code></span>
   </div>
-  <div class="pills">
-    <span class="pill ok">YS-M68 · RK3568 · Android 11 · 18.5" portrait LVDS panel</span>
-    <span class="pill ok">Any 64-bit Android device works the same way</span>
+  <div class="picker" role="radiogroup" aria-label="Show the steps for">
+    <button type="button" class="pick" role="radio" data-pick="box" aria-checked="false">
+      <svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><rect x="3" y="2" width="28" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="8" y="7" width="18" height="26" rx="1" fill="currentColor" opacity=".18"/><path d="M12 42h10M17 38v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span><b>Venue box</b><small>YS-M68 · RK3568 · Android 11 · 18.5" portrait panel</small></span>
+    </button>
+    <button type="button" class="pick" role="radio" data-pick="tablet" aria-checked="false">
+      <svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><rect x="4" y="2" width="26" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="8" y="7" width="18" height="28" rx="1" fill="currentColor" opacity=".18"/><circle cx="17" cy="38.5" r="1.6" fill="currentColor"/></svg>
+      <span><b>Tablet</b><small>ZC-3588A · RK3588 · Android 15 · battery</small></span>
+    </button>
+    <button type="button" class="pick all" role="radio" data-pick="all" aria-checked="true">
+      <span><b>All devices</b><small>show every step</small></span>
+    </button>
   </div>
+  <p class="picked" aria-live="polite"></p>
+  <form class="fields" id="fields" autocomplete="off" onsubmit="return false">
+    <span class="fields-h">Your device <small>— type its details once; every command below fills them in, and Copy copies the filled-in version</small></span>
+    <label><span>IP address</span><input data-in="ip" inputmode="decimal" placeholder="192.168.0.115" spellcheck="false"></label>
+    <label class="only-f" data-dev="tablet"><span>Port <small>(Wireless debugging)</small></span><input data-in="port" inputmode="numeric" placeholder="33465"></label>
+    <label class="only-f" data-dev="tablet"><span>Pairing port</span><input data-in="pport" inputmode="numeric" placeholder="44195"></label>
+    <label class="only-f" data-dev="tablet"><span>Pairing code</span><input data-in="code" inputmode="numeric" placeholder="164225" maxlength="6"></label>
+    <label class="wide"><span>Venue time zone</span><input data-in="tz" placeholder="America/Chicago" spellcheck="false" list="tz-list"></label>
+    <datalist id="tz-list">
+      <option value="America/Chicago"><option value="America/New_York"><option value="America/Denver"><option value="America/Los_Angeles">
+      <option value="Europe/London"><option value="Europe/Istanbul"><option value="Asia/Dubai"><option value="Asia/Tehran">
+      <option value="Asia/Makassar"><option value="Asia/Jakarta"><option value="Australia/Sydney">
+    </datalist>
+    <button type="button" class="ghost" id="fields-clear">Clear</button>
+  </form>
+  <div class="layout">
+  <aside class="side">
   <nav class="toc" aria-label="Sections">
-    <a href="#hardware"><b>1</b> Hardware</a>
-    <a href="#adb-windows"><b>2</b> ADB on Windows</a>
-    <a href="#adb-board"><b>3</b> ADB on the board</a>
+    <span class="side-h">On this page</span>
+    <a href="#devices"><b>1</b> Devices</a>
+    <a href="#adb-windows"><b>2</b> ADB on the computer</a>
+    <a href="#adb-board"><b>3</b> ADB on the device</a>
     <a href="#connect"><b>4</b> Connect</a>
     <a href="#inspect"><b>5</b> What's installed</a>
-    <a href="#factory-app"><b>6</b> Remove the factory app</a>
+    <a href="#factory-app"><b>6</b> Factory apps</a>
     <a href="#install"><b>7</b> Install the player</a>
-    <a href="#device-owner"><b>8</b> Device Owner, auto-update &amp; fleet panel</a>
-    <a href="#checklist"><b>9</b> Deployment checklist</a>
-    <a href="#linux"><b>10</b> Linux option</a>
-    <a href="#commands"><b>11</b> Command reference</a>
+    <a href="#device-owner"><b>8</b> Device owner &amp; fleet panel</a>
+    <a href="#kiosk"><b>9</b> Kiosk lock &amp; watchdogs</a>
+    <a href="#decoder"><b>10</b> Decoder &amp; playback test</a>
+    <a href="#checklist"><b>11</b> Ship checklist</a>
+    <a href="#trouble"><b>12</b> Troubleshooting</a>
+    <a href="#linux"><b>13</b> Linux option</a>
+    <a href="#commands"><b>14</b> Command reference</a>
   </nav>
-
-  <section id="hardware">
+    <div class="meter" id="meter">
+      <span class="side-h">Ship checklist</span>
+      <div class="bar"><i style="width:0%"></i></div>
+      <span class="meter-t">0 done</span>
+    </div>
+    <button type="button" class="ghost" id="fold-all">Expand all</button>
+  </aside>
+  <main>
+  <section id="devices">
     <details class="fold" open>
     <summary>
       <span>
-        <h2><span class="num">1</span>The hardware</h2>
-        <p class="sub">What is inside the box, and what the app is built for.</p>
+        <h2><span class="num">1</span>Devices we've set up</h2>
+        <p class="sub">The two Android devices, side by side, and what is inside them.</p>
       </span>
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
     <div class="foldbody">
+      <div class="tbl"><table>
+        <tr><th></th><th>Venue box</th><th>Tablet</th></tr>
+        <tr><td>Model</td><td><strong>YS-M68</strong> board in an 18.5" display</td><td><strong>ZC-3588A</strong> (<code>rk3588_u</code>)</td></tr>
+        <tr><td>SoC</td><td>Rockchip <strong>RK3568</strong>, 4× Cortex-A55</td><td>Rockchip <strong>RK3588</strong>, 8 cores (4× 2.26 + 4× 1.8 GHz)</td></tr>
+        <tr><td>Android</td><td>11</td><td>15</td></tr>
+        <tr><td>Screen</td><td>1920×1080 LVDS panel mounted portrait</td><td>1080×1920 portrait; HDMI out mirrors it</td></tr>
+        <tr><td>Battery</td><td>no</td><td>yes — the panel shows level and charging</td></tr>
+        <tr><td>Getting ADB</td><td>network ADB on port 5555, or a USB cable to the OTG port</td><td>Wi-Fi only (wireless debugging + pairing code); its USB-C is host-only</td></tr>
+        <tr><td>Factory launcher</td><td><code>com.softwinner.launcher</code></td><td><code>com.zckj.zclauncher</code></td></tr>
+        <tr><td>Factory apps removed</td><td><code>com.adviewer</code> (ad app)</td><td><code>com.zckj.zctest</code> (test app)</td></tr>
+        <tr><td>Factory time zone</td><td>—</td><td><code>Asia/Shanghai</code> — always set the venue's</td></tr>
+        <tr><td>Decoder in use</td><td>CPU (hardware decoder turns zones green)</td><td>CPU; hardware decoder tested clean, soak running</td></tr>
+        <tr><td>Set up</td><td>since 2026-09, in venues</td><td>first unit 2026-12-13, on the bench</td></tr>
+      </table></div>
+      <p>Every command in this guide was run on these devices. Steps that only apply to one of them are
+      marked <span class="dev">Venue box</span> or <span class="dev">Tablet</span>; everything else is the same on both.</p>
+
+      <div class="only" data-dev="box">
+      <h3><span class="dev">Venue box</span> hardware</h3>
       <div class="tbl"><table>
         <tr><th>Part</th><th>What it is</th></tr>
         <tr><td>Main board</td><td><strong>YS-M68</strong>, made by Shenzhen Yisheng (亿晟科技)</td></tr>
@@ -316,12 +453,27 @@
       </table></div>
       <p>The screen connects to the board by <strong>LVDS</strong>, not HDMI, so the board
       cannot be swapped for a Raspberry Pi without an HDMI-to-LVDS converter.</p>
-      <h3>App build targets</h3>
+      <h3>App build targets (both devices)</h3>
       <ul>
         <li><strong>minSdk:</strong> 30 (Android 11) or lower</li>
         <li><strong>ABI:</strong> <code>arm64-v8a</code></li>
         <li><strong>No Google Play Services</strong> — avoid Firebase push, Maps, Google sign-in</li>
       </ul>
+      </div>
+
+      <div class="only" data-dev="tablet">
+      <h3><span class="dev">Tablet</span> hardware</h3>
+      <div class="tbl"><table>
+        <tr><th>Part</th><th>What it is</th></tr>
+        <tr><td>Model</td><td><strong>ZC-3588A</strong> (<code>product rk3588_u</code>)</td></tr>
+        <tr><td>SoC</td><td><strong>Rockchip RK3588</strong>, 8 cores, ARM64, 4 GB memory</td></tr>
+        <tr><td>OS</td><td><strong>Android 15</strong> (API 35), no Google Play Services</td></tr>
+        <tr><td>Screen</td><td>1080×1920 portrait, 60 Hz; the HDMI output mirrors it</td></tr>
+        <tr><td>Power</td><td>Built-in battery, charged over AC/USB-C</td></tr>
+        <tr><td>USB-C</td><td><strong>Host only</strong> — it powers what you plug in (mouse, keyboard, stick) and never shows up on a computer</td></tr>
+        <tr><td>Vendor apps</td><td><code>com.zckj.zclauncher</code> (launcher), <code>com.zckj.updaterom</code> (firmware updater), <code>com.zckj.zctest</code> (factory test app)</td></tr>
+      </table></div>
+      </div>
     </div>
     </details>
   </section>
@@ -330,12 +482,13 @@
     <details class="fold">
     <summary>
       <span>
-        <h2><span class="num">2</span>Install ADB on Windows</h2>
-        <p class="sub">One zip, no installer.</p>
+        <h2><span class="num">2</span>Install ADB on the computer</h2>
+        <p class="sub">Windows, macOS or Linux — one download, no installer.</p>
       </span>
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
     <div class="foldbody">
+      <h3>Windows</h3>
       <ol>
         <li>Download <strong>SDK Platform Tools</strong> for Windows:
           <a href="https://developer.android.com/tools/releases/platform-tools">developer.android.com/tools/releases/platform-tools</a></li>
@@ -344,6 +497,16 @@
           The command window opens already in the right folder.</li>
       </ol>
       <p>Optional: add the folder to PATH so <code>adb</code> works from anywhere.</p>
+      <h3>macOS and Linux</h3>
+      <ul>
+        <li><strong>macOS:</strong> <code>brew install android-platform-tools</code>.</li>
+        <li><strong>Linux:</strong> your distribution's <code>android-tools</code> package, or unzip
+          <a href="https://dl.google.com/android/repository/platform-tools-latest-linux.zip">platform-tools</a>
+          and put <code>adb</code> on your PATH (no root needed).</li>
+      </ul>
+      <p>The tablet's wireless pairing needs ADB version 30 or newer — any download from this year is.
+      Commands in this guide work the same everywhere; where they pipe through <code>findstr</code> (Windows),
+      use <code>grep</code> on macOS and Linux.</p>
     </div>
     </details>
   </section>
@@ -352,12 +515,14 @@
     <details class="fold">
     <summary>
       <span>
-        <h2><span class="num">3</span>Enable ADB on the board</h2>
-        <p class="sub">Developer options, then USB and network debugging.</p>
+        <h2><span class="num">3</span>Enable ADB on the device</h2>
+        <p class="sub">Developer options; network ADB on the box, wireless debugging on the tablet.</p>
       </span>
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
     <div class="foldbody">
+      <div class="only" data-dev="box">
+      <h3><span class="dev">Venue box</span></h3>
       <p>On the display:</p>
       <ol>
         <li><strong>Settings → About device</strong> → tap <strong>Build number</strong> 7 times.</li>
@@ -369,6 +534,25 @@
       already be enabled (check Settings → System), or the firmware has it locked. In that
       case ask Yisheng how to unlock ADB on the YS-M68 — they usually send a code or a
       small APK.</div>
+      </div>
+
+      <div class="only" data-dev="tablet">
+      <h3><span class="dev">Tablet</span></h3>
+      <ol>
+        <li>Power on. If the touchscreen does not respond, plug a <strong>USB mouse</strong> in through a
+          <strong>USB-C OTG adapter</strong> (USB-C plug → USB-A socket) — a pointer appears at once.</li>
+        <li>Go through Android's setup screens. <strong>Do not add a Google or any other account</strong> —
+          the device owner (section 8) can only be set on a tablet with no accounts.</li>
+        <li>Join the Wi-Fi the computer is on: <em>Settings → Network &amp; internet → Internet</em>.</li>
+        <li><em>Settings → About tablet</em> → click <strong>Build number</strong> 7 times.</li>
+        <li><em>Settings → System → Developer options</em> → switch on <strong>Wireless debugging</strong> and allow it on this network.</li>
+        <li>Click the <strong>Wireless debugging</strong> entry: note its <strong>IP address &amp; Port</strong> (the <em>connect</em> address).</li>
+        <li>Click <strong>Pair device with pairing code</strong>: a six-digit code and a second address (the <em>pairing</em> address). Leave it open for section 4.</li>
+      </ol>
+      <div class="note"><strong>No cable to the computer on the tablet.</strong> Its USB-C is host-only, and so is a
+      laptop's: two hosts on one cable do not talk, the tablet even starts charging the laptop. Phone-as-mouse apps and
+      Bluetooth mice do not help either — both need a tap on the tablet to pair. Wi-Fi is the way in.</div>
+      </div>
     </div>
     </details>
   </section>
@@ -377,21 +561,23 @@
     <details class="fold">
     <summary>
       <span>
-        <h2><span class="num">4</span>Connect from Windows</h2>
-        <p class="sub">Over the network is easiest; USB works too.</p>
+        <h2><span class="num">4</span>Connect from the computer</h2>
+        <p class="sub">Over the network on both; the tablet pairs once with a code.</p>
       </span>
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
     <div class="foldbody">
-      <h3>Over the network (easiest)</h3>
+      <div class="only" data-dev="box">
+      <h3><span class="dev">Venue box</span></h3>
+      <h4>Over the network (easiest)</h4>
       <p>Find the IP in <strong>Settings → About device → IP address</strong>, then:</p>
-      <div class="codebox"><pre><code>adb connect 192.168.1.235:5555
+      <div class="codebox"><pre><code>adb connect <span data-f="ip">192.168.1.235</span>:5555
 adb devices</code></pre><button class="copy" type="button">Copy</button></div>
       <p>You want to see the board listed with the word <code>device</code> next to it.</p>
-      <h3>Over USB</h3>
+      <h4>Over USB</h4>
       <p>Plug a USB cable into the board's <strong>OTG</strong> port. If Windows doesn't
       recognise it, install the Rockchip or Google USB driver. Then <code>adb devices</code>.</p>
-      <h3>Connection errors</h3>
+      <h4>Connection errors</h4>
       <div class="tbl"><table>
         <tr><th>Message</th><th>Fix</th></tr>
         <tr><td><code>unauthorized</code></td><td>Tap <strong>Allow</strong> on the popup shown on the display, tick "always allow"</td></tr>
@@ -399,6 +585,21 @@ adb devices</code></pre><button class="copy" type="button">Copy</button></div>
         <tr><td><code>device not found</code></td><td>Wrong IP, or the board changed IP via DHCP — check Settings again</td></tr>
         <tr><td><code>offline</code></td><td><code>adb disconnect</code> then <code>adb connect</code> again</td></tr>
       </table></div>
+      </div>
+
+      <div class="only" data-dev="tablet">
+      <h3><span class="dev">Tablet</span></h3>
+      <p>With the two addresses from section 3 (the first unit's shown):</p>
+      <div class="codebox"><pre><code>adb pair <span data-f="ip">192.168.0.115</span>:<span data-f="pport">44195</span> <span data-f="code">164225</span>
+adb connect <span data-f="ip">192.168.0.115</span>:<span data-f="port">33465</span>
+adb devices -l</code></pre><button class="copy" type="button">Copy</button></div>
+      <p>The tablet is listed as <code>device ... model:ZC_3588A</code>, and its Wireless debugging screen lists the
+      computer under <em>Paired devices</em>. Pairing is remembered; next time only <code>adb connect</code> — but
+      both ports <strong>change after a reboot or a Wi-Fi change</strong>, so read them again on that screen.</p>
+      <p>A screenshot proves the link (the tablet has two displays; use the first id):</p>
+      <div class="codebox"><pre><code>adb shell dumpsys SurfaceFlinger --display-id
+adb exec-out screencap -p -d &lt;first display id&gt; &gt; screen.png</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
     </div>
     </details>
   </section>
@@ -426,8 +627,8 @@ adb shell pm list packages -f        <span class="c">:: with APK file paths</spa
       <div class="codebox"><pre><code>adb shell dumpsys window | findstr /i "mCurrentFocus"</code></pre><button class="copy" type="button">Copy</button></div>
       <p>Find the current home app:</p>
       <div class="codebox"><pre><code>adb shell cmd shortcut get-default-launcher</code></pre><button class="copy" type="button">Copy</button></div>
-      <p>On a stock board this returns
-      <code>ComponentInfo{com.softwinner.launcher/com.softwinner.launcher.Launcher}</code>.</p>
+      <p>Stock answers: <code>com.softwinner.launcher/...Launcher</code> on the venue box,
+      <code>com.zckj.zclauncher/...ZCLauncherActivity</code> on the tablet.</p>
     </div>
     </details>
   </section>
@@ -436,12 +637,14 @@ adb shell pm list packages -f        <span class="c">:: with APK file paths</spa
     <details class="fold">
     <summary>
       <span>
-        <h2><span class="num">6</span>Remove the factory ad app</h2>
+        <h2><span class="num">6</span>Remove the factory apps</h2>
         <p class="sub">Disable first (reversible), uninstall for the user if that fails.</p>
       </span>
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
     <div class="foldbody">
+      <div class="only" data-dev="box">
+      <h3><span class="dev">Venue box</span>: the factory ad app</h3>
       <div class="note"><strong>Always check it is not the launcher first.</strong> If you remove the
       home app without a replacement, the board boots to a blank screen. ADB still works in
       that state, so it's recoverable, but avoid it.</div>
@@ -465,6 +668,15 @@ adb shell pm enable com.adviewer</code></pre><button class="copy" type="button">
       to run persistently from boot. If <code>disable-user</code> fails with "cannot disable a
       protected package", use <code>pm uninstall --user 0</code> instead — it usually works
       where disable doesn't.</div>
+      </div>
+
+      <div class="only" data-dev="tablet">
+      <h3><span class="dev">Tablet</span>: the factory test app</h3>
+      <p>Nothing advertises on the tablet; only the vendor's test app is switched off (reversible with <code>pm enable</code>).
+      Leave the launcher and <code>com.zckj.updaterom</code> alone — the player replaces the launcher as Home (section 7),
+      and the firmware updater is held to the night window by the kiosk policy (section 9).</p>
+      <div class="codebox"><pre><code>adb shell pm disable-user --user 0 com.zckj.zctest</code></pre><button class="copy" type="button">Copy</button></div>
+      </div>
     </div>
     </details>
   </section>
@@ -474,18 +686,18 @@ adb shell pm enable com.adviewer</code></pre><button class="copy" type="button">
     <summary>
       <span>
         <h2><span class="num">7</span>Install the IRL Player</h2>
-        <p class="sub">Over ADB from the PC, or from a USB stick on the box.</p>
+        <p class="sub">Over ADB from the computer, then make it the Home app.</p>
       </span>
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
     <div class="foldbody">
-      <p>Download the Android build on the Windows PC (the button at the top of this page,
+      <p>Download the Android build on the computer (the button at the top of this page,
       or this address):</p>
       <div class="codebox"><pre><code data-apk-url></code></pre><button class="copy" type="button">Copy</button></div>
       <p>Install it over ADB:</p>
       <div class="codebox"><pre><code>adb install <span data-apk></span>
 adb install -r <span data-apk></span>     <span class="c">:: reinstall, keeping data</span></code></pre><button class="copy" type="button">Copy</button></div>
-      <p>Or copy the APK to a USB stick and open it with the board's file manager
+      <p>On the venue box you can also copy the APK to a USB stick and open it with the board's file manager
       (allow "install unknown apps" when asked).</p>
       <div class="note"><strong>Installing is not the end.</strong> Before anything else is set up on
       the box, make the player its device owner — <a href="#device-owner">section 8</a>, one command.
@@ -509,24 +721,17 @@ adb shell dumpsys window | findstr /i "mCurrentFocus"</code></pre><button class=
         <li>set it over ADB:</li>
       </ul>
       <div class="codebox"><pre><code>adb shell cmd package set-home-activity com.theirlnetwork.player/.MainActivity</code></pre><button class="copy" type="button">Copy</button></div>
-      <p>To get back to the box's own menus later, undo the same setting (or set
-      <code>com.softwinner.launcher/.Launcher</code> as the home activity).</p>
+      <p>To get back to the device's own menus later, set its factory launcher as the home activity again:
+      <code>com.softwinner.launcher/.Launcher</code> on the venue box, <code>com.zckj.zclauncher/.activity.ZCLauncherActivity</code>
+      on the tablet. On a device with the kiosk lock (section 9) lift the lock first.</p>
 
       <h3>Player behaviour checklist</h3>
-      <p>What the app is built to do on this board — check it after the first boot:</p>
+      <p>What the app is built to do — check it after the first boot:</p>
       <ul>
         <li>Keeps the screen on (<code>FLAG_KEEP_SCREEN_ON</code>) so it never sleeps</li>
         <li>Locks orientation to <strong>portrait</strong> (the panel is mounted portrait)</li>
         <li>Hides the status and navigation bars (immersive mode)</li>
-        <li>Since version 1.5.3 decodes <strong>every</strong> creative on the <strong>CPU</strong> again.
-        Version 1.5.2 had put CMS-transcoded H.264 through the RK3568's hardware decoder, and on the
-        two-video-zone portrait layout that came up with the top zone a flat green picture and the bottom one
-        black — so the hardware path is off for all files. <code>adb logcat -s flutter</code> prints the board's
-        codec inventory once at boot and <strong>no</strong> <code>[Video] decoder for &lt;url&gt;</code> lines
-        after it; a <code>[Perf] zone N LAGGING</code> line is a run that stuttered, and one per slot means the
-        CPU is not keeping up. A zone that is flat green or black should not happen on this build: roll the box
-        back to <strong>1.5.1</strong>, the last build before the hardware decoder was tried
-        (<code>adb install -r -d</code> — not 1.5.2, which has the fault), and report the creative's URL.</li>
+        <li>Decodes every creative on the <strong>CPU</strong> on both devices — why, and how to test a device, in <a href="#decoder">section 10</a></li>
         <li>Restarts playback if a video errors; watches the player position to catch freezes</li>
         <li>Caches content locally so it keeps playing when the network drops</li>
       </ul>
@@ -538,8 +743,8 @@ adb shell dumpsys window | findstr /i "mCurrentFocus"</code></pre><button class=
     <details class="fold">
     <summary>
       <span>
-        <h2><span class="num">8</span>Device Owner mode (silent auto-update)</h2>
-        <p class="sub">One command per box, before it leaves the bench. Boxes set up with 1.3.1 or older need a factory reset first.</p>
+        <h2><span class="num">8</span>Device owner, auto-update &amp; fleet panel</h2>
+        <p class="sub">One command per device, before it leaves the bench. Boxes set up with 1.3.1 or older need a factory reset first.</p>
       </span>
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
@@ -552,7 +757,8 @@ adb shell dumpsys window | findstr /i "mCurrentFocus"</code></pre><button class=
       breaks, it simply never updates.</div>
 
       <h3>8.1 New box: make the player the device owner</h3>
-      <p>Right after installing the app (step 7) and <strong>before</strong> anything else is set up on the box:</p>
+      <p>Right after installing the app (step 7) and <strong>before</strong> anything else is set up on the device
+      — the same on the venue box and the tablet:</p>
       <ol>
         <li><strong>Settings → Accounts</strong> → remove every account. Device owner refuses while one exists.</li>
         <li>Run the two commands:</li>
@@ -637,33 +843,171 @@ adb shell am broadcast -a com.theirlnetwork.player.TELEMETRY_STATUS -n com.their
     </details>
   </section>
 
+  <section id="kiosk">
+    <details class="fold">
+    <summary>
+      <span>
+        <h2><span class="num">9</span>Kiosk lock, watchdogs &amp; time zone</h2>
+        <p class="sub">What a device-owner device does by itself from version 1.5.7, and technician mode.</p>
+      </span>
+      <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </summary>
+    <div class="foldbody">
+      <p>From version <strong>1.5.7</strong> a device-owner device looks after itself the way the Raspberry Pi
+      players do, and the office runs it from the fleet panel. Applies to both devices; nothing to set up.</p>
+      <div class="tbl"><table>
+        <tr><th>What</th><th>How</th></tr>
+        <tr><td>Kiosk lock</td><td>The player is pinned: no status bar, no recents, no Settings; safe boot, new users and factory reset from Settings are refused; the screen stays on while powered.</td></tr>
+        <tr><td>Frozen screen</td><td>Picture unchanged for 5 min → restart the player (3 times) → reboot, at most once per 2 hours (once a day if the same picture comes back). Not while unpaired or switched dark.</td></tr>
+        <tr><td>Hung app</td><td>No answer for 90 s → the app is restarted.</td></tr>
+        <tr><td>No internet</td><td>Keeps looping the cached ads. After 10 min restarts Wi-Fi, then every 30 min; <strong>never reboots</strong>. The outage shows in the panel.</td></tr>
+        <tr><td>Weekly reboot</td><td>Sunday around 04:00 local time, only while online.</td></tr>
+        <tr><td>Android updates</td><td>Held to 02:00–04:00 local, so an OS update never reboots a screen in the evening.</td></tr>
+        <tr><td>Panel buttons</td><td><em>Restart player</em>, <em>Reboot device</em>, <em>Set time zone</em> — picked up within 5 minutes.</td></tr>
+      </table></div>
+
+      <h3>The venue's time zone</h3>
+      <p>The weekly reboot and the update window follow the device's clock, so set the venue's zone (an IANA name
+      such as <code>America/Chicago</code>) with the device page's <em>Set time zone</em> button. On the bench:</p>
+      <div class="codebox"><pre><code>adb shell am broadcast -a com.theirlnetwork.player.SET_TIMEZONE --es tz <span data-f="tz">America/Chicago</span> -n com.theirlnetwork.player/.KioskControlReceiver</code></pre><button class="copy" type="button">Copy</button></div>
+      <p><span class="dev">Tablet</span> ships with <code>Asia/Shanghai</code> — always change it.</p>
+
+      <h3>Technician mode</h3>
+      <p>Once pinned, Settings cannot be reached on the screen. Over ADB (only someone with ADB can) the lock is lifted
+      and put back:</p>
+      <div class="codebox"><pre><code>adb shell am broadcast -a com.theirlnetwork.player.KIOSK_LOCK --ez lock false -n com.theirlnetwork.player/.KioskControlReceiver
+adb shell am broadcast -a com.theirlnetwork.player.KIOSK_LOCK --ez lock true -n com.theirlnetwork.player/.KioskControlReceiver
+adb shell am broadcast -a com.theirlnetwork.player.KIOSK_STATUS -n com.theirlnetwork.player/.KioskControlReceiver
+adb logcat -d -s theirlnetwork.kiosk</code></pre><button class="copy" type="button">Copy</button></div>
+      <p><code>lock false</code> unpins the player and brings back the status bar (swipe down for Settings, e.g. to
+      change the Wi-Fi). It survives restarts, and the panel shows <em>off (technician mode)</em> until
+      <code>lock true</code>.</p>
+      <div class="note"><strong>Always put the lock back.</strong> A device left in technician mode can be left by anyone at the venue.</div>
+    </div>
+    </details>
+  </section>
+
+  <section id="decoder">
+    <details class="fold">
+    <summary>
+      <span>
+        <h2><span class="num">10</span>Decoder &amp; playback test</h2>
+        <p class="sub">Which decoder each device uses, the measurements, and how to test a new device.</p>
+      </span>
+      <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </summary>
+    <div class="foldbody">
+      <h3>What each device uses</h3>
+      <div class="tbl"><table>
+        <tr><th>Device</th><th>Decoder in the published app</th><th>Why, and what was measured</th></tr>
+        <tr><td><span class="dev">Venue box</span> RK3568</td><td><strong>CPU</strong></td>
+          <td>Its hardware decoder turned a creative uploaded straight from the dashboard into a flat green picture
+          (2026-09-24), and with two video zones even the CMS's own renditions came up green on top and black below
+          (1.5.2, 2026-09-28). Since 1.5.3 every file is decoded on the CPU; confirmed smooth by eye at the venue.
+          If a zone ever goes green or black, roll back to <strong>1.5.1</strong> (<code>adb install -r -d</code>) and report the creative's URL.</td></tr>
+        <tr><td><span class="dev">Tablet</span> RK3588</td><td><strong>CPU</strong> (the app treats every Rockchip chip alike)</td>
+          <td>Three-zone layout, 25 fps H.264, 2026-12-13 — CPU decoder: <strong>1.2 %</strong> of frames late,
+          the player using ~1.4 of 8 cores, 50 °C, smooth to the eye. A hardware-decoder test build on the same
+          screen: Rockchip's <code>c2.rk.avc.decoder</code> in use, <strong>no green, no black</strong>,
+          <strong>0.6 %</strong> late, ~1.1 cores. Running as a longer soak on the first unit before the app is
+          allowed to use it on RK3588.</td></tr>
+      </table></div>
+      <p>Hardware decoding is only switched on for a chip after it passes the test below <em>and</em> a soak of at
+      least a day on a real layout. Until then the CPU path is the safe one: slower, but it never shows a wrong picture.</p>
+
+      <h3>How to test a new device</h3>
+      <p>Run on a paired device playing a real layout — a multi-zone portrait layout is the hard case. The
+      commands use <code>grep</code>/<code>awk</code>: run them from macOS or Linux (or Git Bash on Windows).</p>
+      <ol>
+        <li><strong>Which decoder.</strong> The player names its choice at boot; the media service shows whether a hardware codec is open:
+          <div class="codebox"><pre><code>adb logcat -d -s flutter | grep "\[Video\] decoder"
+adb shell dumpsys media.resource_manager | grep -c hw-video-codec</code></pre><button class="copy" type="button">Copy</button></div>
+          <code>software (Rockchip)</code> and <code>0</code> = CPU; a count above 0 = hardware.</li>
+        <li><strong>Right picture.</strong> Take a few screenshots a minute apart (section 4) and look for a flat green or black zone.</li>
+        <li><strong>Smooth.</strong> Android's own frame counter (<code>gfxinfo</code>) reads 0 for the player because Flutter
+          draws on its own surface; measure that surface at the compositor instead. Find its layer, then sample it
+          (each sample covers the last ~128 frames; repeat it ten times or so):
+          <div class="codebox"><pre><code>adb shell dumpsys SurfaceFlinger --list | grep "SurfaceView\[com.theirlnetwork"
+adb shell dumpsys SurfaceFlinger --latency "&lt;layer name from above&gt;" | awk 'NR&gt;1 &amp;&amp; $2&gt;0 &amp;&amp; $2&lt;9e18 {if(p){d=($2-p)/1e6; n++; if(d&gt;=60) l++} p=$2} END {printf "%d frames, %d late (%.1f%%)\n", n, l, 100*l/n}'</code></pre><button class="copy" type="button">Copy</button></div>
+          At 25 fps on a 60 Hz screen frames alternate 33 and 50 ms apart — that is normal. A gap of 67 ms or more
+          is a dropped frame. Under 2 % is smooth; the player itself logs <code>[Perf] zone N LAGGING</code> when a
+          file runs worse than that.</li>
+        <li><strong>Load and heat.</strong>
+          <div class="codebox"><pre><code>adb shell 'top -b -n 1 -p $(pidof com.theirlnetwork.player)'
+adb shell cat /sys/class/thermal/thermal_zone0/temp</code></pre><button class="copy" type="button">Copy</button></div></li>
+        <li><strong>Hardware candidate.</strong> To try a chip's hardware decoder, the developer builds a test APK with
+          <code>--dart-define=IRL_ROCKCHIP_HWDEC=auto-safe</code> (same version, same signature), installs it with
+          <code>adb install -r</code> and the steps above are repeated. Pass: hardware codec open, no green or black
+          for a full day, fewer late frames. Either way, put the published APK back afterwards with
+          <code>adb install -r</code> (use <code>-r -d</code> if the test build was newer).</li>
+      </ol>
+    </div>
+    </details>
+  </section>
+
   <section id="checklist">
     <details class="fold">
     <summary>
       <span>
-        <h2><span class="num">9</span>Deployment checklist per board</h2>
-        <p class="sub">Tick these off on every box before it leaves the bench.</p>
+        <h2><span class="num">11</span>Ship checklist</h2>
+        <p class="sub">Tick these off on every device before it leaves the bench.</p>
       </span>
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
     <div class="foldbody">
       <ul class="check">
-        <li>Connect over network ADB</li>
-        <li>Disable / remove <code>com.adviewer</code></li>
+        <li><span>ADB connected <small><span class="dev">Venue box</span> network ADB (section 4) · <span class="dev">Tablet</span> wireless debugging, no account added during setup</small></span></li>
+        <li><span>Factory apps off <small><span class="dev">Venue box</span> <code>com.adviewer</code> · <span class="dev">Tablet</span> <code>com.zckj.zctest</code></small></span></li>
         <li><span><code>adb install <span data-apk></span></code></span></li>
         <li><span>Remove all accounts <small>Settings → Accounts — device owner refuses while one exists</small></span></li>
-        <li><span><code>adb shell dpm set-device-owner com.theirlnetwork.player/.IrlDeviceAdminReceiver</code></span></li>
-        <li><span>Verify with <code>adb shell dpm list-owners</code></span></li>
-        <li><span>Reboot; the log says <code>device owner: true</code></span></li>
+        <li><span><code>adb shell dpm set-device-owner com.theirlnetwork.player/.IrlDeviceAdminReceiver</code> <small>verify with <code>adb shell dpm list-owners</code></small></span></li>
         <li>Set the IRL Player as the home app</li>
         <li>Reboot, confirm it starts fullscreen in portrait</li>
-        <li>Confirm video plays smoothly and the screen never sleeps</li>
+        <li><span>Pinned <small><code>KIOSK_STATUS</code> says <code>lock_wanted=true pinned=true</code> (version 1.5.7 or newer)</small></span></li>
         <li><span>Confirm the update check reaches our server <small><code>adb logcat -s theirlnetwork.update</code> shows a check with no error</small></span></li>
-        <li><span>Approve the box in the IoT panel <small>it appears as pending within a minute or two; find it by the serial from <code>TELEMETRY_SERIAL</code> (section 8.5)</small></span></li>
-        <li><span>Confirm the panel shows the box as <em>signed</em> <small>within two reports of approval; <code>TELEMETRY_STATUS</code> says <code>signing=true</code></small></span></li>
-        <li>Pair the screen from the dashboard with the code on the display</li>
-        <li><span>Record the board's MAC / serial in our fleet list <small>the panel serial is the one to record</small></span></li>
+        <li><span>Approve the device in the IoT panel and name it <small>it appears as pending within a minute or two; find it by the serial from <code>TELEMETRY_SERIAL</code> (section 8.5)</small></span></li>
+        <li><span>Confirm the panel shows it as <em>signed</em> <small>within two reports of approval; <code>TELEMETRY_STATUS</code> says <code>signing=true</code></small></span></li>
+        <li><span>Set the venue's time zone <small>panel <em>Set time zone</em>; never leave the tablet on <code>Asia/Shanghai</code></small></span></li>
+        <li>Pair the screen from the dashboard with the code on the display; confirm video plays smoothly (section 10)</li>
+        <li><span>Venue Wi-Fi saved <small>or joined on site in technician mode</small></span></li>
+        <li><span>Record the panel serial in our fleet list</span></li>
+        <li><span><strong>Switch ADB off — last step</strong> <small><span class="dev">Tablet</span> <code>adb shell settings put global adb_wifi_enabled 0</code> · <span class="dev">Venue box</span> Developer options → turn off USB debugging and network ADB</small></span></li>
       </ul>
+      <p class="check-tools"><span id="check-sum">0 done</span> <button type="button" class="ghost" id="check-reset">Reset</button> <span>Click an item to tick it; your ticks stay in this browser.</span></p>
+      <div class="note"><strong>Why ADB goes off: it is the safer choice.</strong> With ADB on, anyone on the venue's
+      network with a computer that was once paired — or, on the venue box, anyone at all on port 5555 — can control the
+      screen. With it off, the device can only be reached through the fleet panel (restart, reboot, time zone, updates),
+      which covers everything routine. The cost: on site, ADB cannot be switched back on while the player is pinned,
+      because Settings is locked away; servicing a shipped device in person means a factory reset from the recovery menu
+      (hardware buttons) and setting it up again from section 3. Leave ADB on only on bench and canary devices.</div>
+    </div>
+    </details>
+  </section>
+
+  <section id="trouble">
+    <details class="fold">
+    <summary>
+      <span>
+        <h2><span class="num">12</span>Troubleshooting</h2>
+        <p class="sub">What went wrong on the first units, and the way out.</p>
+      </span>
+      <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </summary>
+    <div class="foldbody">
+      <div class="tbl"><table>
+        <tr><th>Symptom</th><th>Cause and fix</th></tr>
+        <tr><td><span class="dev">Tablet</span> USB-C cable to the computer: nothing appears, the tablet charges the laptop</td><td>Its USB-C is host-only, like a laptop's — two hosts do not talk. Use wireless debugging (section 3).</td></tr>
+        <tr><td><span class="dev">Tablet</span> touchscreen dead</td><td>USB mouse through a USB-C OTG adapter on the tablet.</td></tr>
+        <tr><td><code>adb connect</code>: connection refused</td><td><span class="dev">Tablet</span> the port changed (reboot, Wi-Fi change) — read it again on the Wireless debugging screen. <span class="dev">Venue box</span> network ADB is off, or the box changed IP.</td></tr>
+        <tr><td><code>adb pair</code> fails</td><td>The pairing box closed or the code expired; open it again and use the pairing port, not the connect port.</td></tr>
+        <tr><td><code>unauthorized</code></td><td>Allow the computer on the device's screen (venue box), or pair again (tablet).</td></tr>
+        <tr><td>Device owner refused</td><td>An account exists — remove it; if that is not enough, factory-reset and set up without one (section 8.1).</td></tr>
+        <tr><td><code>INSTALL_FAILED_VERSION_DOWNGRADE</code></td><td>A newer player is on the device. Install the newer file, or <code>adb install -r -d</code> on purpose.</td></tr>
+        <tr><td>A zone is flat green or black</td><td>A hardware decoder is in use where it should not be — section 10.</td></tr>
+        <tr><td>Can't reach Settings</td><td>The kiosk lock — technician mode (section 9).</td></tr>
+        <tr><td>Panel: tablet battery around 2–3 °C</td><td>Its firmware reports whole degrees instead of tenths; read it as 20–30 °C. Fixed in the app after 1.5.7.</td></tr>
+        <tr><td>Panel shows a device unsigned / silent after a reinstall</td><td>Uninstalling deletes its signing secret. Press <em>Reset signing</em> on its row (section 8.5).</td></tr>
+      </table></div>
     </div>
     </details>
   </section>
@@ -672,8 +1016,8 @@ adb shell am broadcast -a com.theirlnetwork.player.TELEMETRY_STATUS -n com.their
     <details class="fold">
     <summary>
       <span>
-        <h2><span class="num">10</span>Linux option (parked)</h2>
-        <p class="sub">Why the Linux player does not run on this board today, and what to ask the maker for.</p>
+        <h2><span class="num">13</span>Linux option (parked)</h2>
+        <p class="sub">Why the Linux player does not run on the venue box today, and what to ask the maker for.</p>
       </span>
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
@@ -715,13 +1059,13 @@ adb shell am broadcast -a com.theirlnetwork.player.TELEMETRY_STATUS -n com.their
     <details class="fold">
     <summary>
       <span>
-        <h2><span class="num">11</span>Command reference</h2>
+        <h2><span class="num">14</span>Command reference</h2>
         <p class="sub">Every ADB command from this guide on one screen.</p>
       </span>
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
     <div class="foldbody">
-      <div class="codebox"><pre><code>adb connect 192.168.1.235:5555              <span class="c">:: connect over network</span>
+      <div class="codebox"><pre><code>adb connect <span data-f="ip">192.168.1.235</span>:5555              <span class="c">:: connect over network</span>
 adb devices                                  <span class="c">:: list connected devices</span>
 adb shell pm list packages -3                <span class="c">:: list installed apps</span>
 adb shell pm path com.adviewer               <span class="c">:: find an app's APK path</span>
@@ -740,22 +1084,39 @@ adb logcat -s theirlnetwork.update           <span class="c">:: watch the auto-u
 adb logcat -s theirlnetwork.telemetry        <span class="c">:: watch the reports to the fleet panel</span>
 adb shell am broadcast -a com.theirlnetwork.player.TELEMETRY_SERIAL -n com.theirlnetwork.player/.TelemetryControlReceiver  <span class="c">:: the box's serial in the panel</span>
 adb shell am broadcast -a com.theirlnetwork.player.TELEMETRY_STATUS -n com.theirlnetwork.player/.TelemetryControlReceiver  <span class="c">:: serial, signing yes/no, last report</span>
-adb reboot                                   <span class="c">:: reboot the board</span></code></pre><button class="copy" type="button">Copy</button></div>
+adb reboot                                   <span class="c">:: reboot the device</span>
+<span class="c">:: tablet: wireless debugging</span>
+adb pair <span data-f="ip">&lt;ip&gt;</span>:<span data-f="pport">&lt;pairing port&gt;</span> <span data-f="code">&lt;code&gt;</span>
+adb connect <span data-f="ip">&lt;ip&gt;</span>:<span data-f="port">&lt;port&gt;</span>
+adb shell pm disable-user --user 0 com.zckj.zctest
+<span class="c">:: kiosk lock, time zone (1.5.7 and later)</span>
+adb shell am broadcast -a com.theirlnetwork.player.KIOSK_STATUS -n com.theirlnetwork.player/.KioskControlReceiver
+adb shell am broadcast -a com.theirlnetwork.player.KIOSK_LOCK --ez lock false -n com.theirlnetwork.player/.KioskControlReceiver
+adb shell am broadcast -a com.theirlnetwork.player.KIOSK_LOCK --ez lock true -n com.theirlnetwork.player/.KioskControlReceiver
+adb shell am broadcast -a com.theirlnetwork.player.SET_TIMEZONE --es tz <span data-f="tz">America/Chicago</span> -n com.theirlnetwork.player/.KioskControlReceiver
+adb logcat -s theirlnetwork.kiosk theirlnetwork.watchdog
+<span class="c">:: screenshot (tablet: first id from --display-id)</span>
+adb shell dumpsys SurfaceFlinger --display-id
+adb exec-out screencap -p -d &lt;display id&gt; &gt; screen.png
+<span class="c">:: before shipping, last (tablet)</span>
+adb shell settings put global adb_wifi_enabled 0</code></pre><button class="copy" type="button">Copy</button></div>
     </div>
     </details>
   </section>
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 41 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 42 · Android app <span data-apk-version></span></span>
   </footer>
+  </main>
+  </div>
 </div>
 
 <script>
   // ONE place for the Android build's version. Every file name, download link,
   // URL and command on this page is filled in from it, so a new APK release
   // means: drop the file, its .sha1 and CI's update.json in packages/android-arm64/,
-  // bump this constant (here AND in tablet-guide.html), and the matching link + version text in index.html. Keep it in step with the
+  // bump this constant, and the matching link + version text in index.html. Keep it in step with the
   // "android-apk" link in index.html.
   var APK_VERSION = '1.5.7';
   (function () {
@@ -808,4 +1169,94 @@ adb reboot                                   <span class="c">:: reboot the board
       });
     });
   });
+  // ---- Device picker: shows the steps for one device (or all); remembered per browser. ----
+  (function () {
+    var KEY = 'irl-android-device', names = { box: 'Venue box', tablet: 'Tablet' };
+    var picks = document.querySelectorAll('.pick'), note = document.querySelector('.picked');
+    function set(dev) {
+      if (!names[dev]) dev = 'all';
+      document.body.setAttribute('data-dev', dev);
+      picks.forEach(function (b) { b.setAttribute('aria-checked', b.dataset.pick === dev ? 'true' : 'false'); });
+      note.textContent = dev === 'all' ? 'Showing the steps for every device.' : 'Showing only the steps for the ' + names[dev].toLowerCase() + ' — the other device’s steps are hidden.';
+      try { localStorage.setItem(KEY, dev); } catch (e) {}
+    }
+    picks.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.pick); }); });
+    var saved = 'all'; try { saved = localStorage.getItem(KEY) || 'all'; } catch (e) {}
+    set(saved);
+  })();
+
+  // ---- "Your device" fields: fill every [data-f] in the commands; Copy copies the filled text. ----
+  (function () {
+    var KEY = 'irl-android-fields', vals = {};
+    try { vals = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+    var checks = { ip: /^(\d{1,3}\.){3}\d{1,3}$/, port: /^\d{2,5}$/, pport: /^\d{2,5}$/, code: /^\d{6}$/, tz: /^[A-Za-z_]+\/[A-Za-z_\/+-]+$/ };
+    var slots = document.querySelectorAll('[data-f]');
+    slots.forEach(function (s) { s.dataset.def = s.textContent; });
+    function paint() {
+      slots.forEach(function (s) {
+        var v = vals[s.dataset.f];
+        s.textContent = v ? v : s.dataset.def;
+        s.classList.toggle('set', !!v);
+      });
+    }
+    document.querySelectorAll('[data-in]').forEach(function (inp) {
+      var k = inp.dataset.in;
+      if (vals[k]) inp.value = vals[k];
+      inp.addEventListener('input', function () {
+        var v = inp.value.trim();
+        inp.classList.toggle('bad', !!v && !checks[k].test(v));
+        if (v) vals[k] = v; else delete vals[k];
+        try { localStorage.setItem(KEY, JSON.stringify(vals)); } catch (e) {}
+        paint();
+      });
+    });
+    document.getElementById('fields-clear').addEventListener('click', function () {
+      vals = {};
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      document.querySelectorAll('[data-in]').forEach(function (i) { i.value = ''; i.classList.remove('bad'); });
+      paint();
+    });
+    paint();
+  })();
+
+  // ---- Ship checklist: click to tick; progress in the sidebar; remembered per browser. ----
+  (function () {
+    var KEY = 'irl-android-checklist', items = document.querySelectorAll('#checklist .check li');
+    var done = {}; try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+    var bar = document.querySelector('#meter .bar i'), txt = document.querySelector('#meter .meter-t'), sum = document.getElementById('check-sum');
+    function render() {
+      var n = 0;
+      items.forEach(function (li, i) { var d = !!done[i]; li.classList.toggle('done', d); li.setAttribute('aria-checked', d ? 'true' : 'false'); if (d) n++; });
+      var t = n + ' of ' + items.length + ' done';
+      bar.style.width = (100 * n / items.length) + '%'; txt.textContent = t; if (sum) sum.textContent = t;
+      try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+    }
+    items.forEach(function (li, i) {
+      li.setAttribute('role', 'checkbox'); li.tabIndex = 0;
+      function flip(e) { if (e.target.closest('a')) return; if (done[i]) delete done[i]; else done[i] = 1; render(); }
+      li.addEventListener('click', flip);
+      li.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(e); } });
+    });
+    document.getElementById('check-reset').addEventListener('click', function () { done = {}; render(); });
+    render();
+  })();
+
+  // ---- Sidebar: highlight the section on screen; expand / collapse all. ----
+  (function () {
+    var links = {}; document.querySelectorAll('.side .toc a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (e.isIntersecting) { Object.keys(links).forEach(function (k) { links[k].classList.toggle('on', k === e.target.id); }); }
+        });
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      document.querySelectorAll('main > section').forEach(function (s) { io.observe(s); });
+    }
+    var btn = document.getElementById('fold-all'), folds = document.querySelectorAll('details.fold');
+    btn.addEventListener('click', function () {
+      var open = btn.textContent === 'Expand all';
+      folds.forEach(function (f) { f.open = open; });
+      btn.textContent = open ? 'Collapse all' : 'Expand all';
+    });
+  })();
 </script>
