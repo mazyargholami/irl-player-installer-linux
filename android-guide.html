@@ -362,7 +362,7 @@
     </button>
     <button type="button" class="pick" role="radio" data-pick="tablet" aria-checked="false">
       <svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><rect x="4" y="2" width="26" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="8" y="7" width="18" height="28" rx="1" fill="currentColor" opacity=".18"/><circle cx="17" cy="38.5" r="1.6" fill="currentColor"/></svg>
-      <span><b>Tablet</b><small>ZC-3588A · RK3588 · Android 15 · battery</small></span>
+      <span><b>Tablet</b><small>ZC-3588A · RK3588 · Android 15 · mains powered</small></span>
     </button>
     <button type="button" class="pick all" role="radio" data-pick="all" aria-checked="true">
       <span><b>All devices</b><small>show every step</small></span>
@@ -426,7 +426,7 @@
         <tr><td>SoC</td><td>Rockchip <strong>RK3568</strong>, 4× Cortex-A55</td><td>Rockchip <strong>RK3588</strong>, 8 cores (4× 2.26 + 4× 1.8 GHz)</td></tr>
         <tr><td>Android</td><td>11</td><td>15</td></tr>
         <tr><td>Screen</td><td>1920×1080 LVDS panel mounted portrait</td><td>1080×1920 portrait; HDMI out mirrors it</td></tr>
-        <tr><td>Battery</td><td>no</td><td>yes — the panel shows level and charging</td></tr>
+        <tr><td>Battery</td><td>no</td><td><strong>no</strong> — it switches off when unplugged (Android shows a fake 50 % battery; ignore it)</td></tr>
         <tr><td>Getting ADB</td><td>network ADB on port 5555, or a USB cable to the OTG port</td><td>Wi-Fi only (wireless debugging + pairing code); its USB-C is host-only</td></tr>
         <tr><td>Factory launcher</td><td><code>com.softwinner.launcher</code></td><td><code>com.zckj.zclauncher</code></td></tr>
         <tr><td>Factory apps removed</td><td><code>com.adviewer</code> (ad app)</td><td><code>com.zckj.zctest</code> (test app)</td></tr>
@@ -469,7 +469,7 @@
         <tr><td>SoC</td><td><strong>Rockchip RK3588</strong>, 8 cores, ARM64, 4 GB memory</td></tr>
         <tr><td>OS</td><td><strong>Android 15</strong> (API 35), no Google Play Services</td></tr>
         <tr><td>Screen</td><td>1080×1920 portrait, 60 Hz; the HDMI output mirrors it</td></tr>
-        <tr><td>Power</td><td>Built-in battery, charged over AC/USB-C</td></tr>
+        <tr><td>Power</td><td>Mains only — <strong>no battery</strong>; it switches off the moment it is unplugged. Android's battery screen shows a made-up 50 % from the kernel's test driver (<code>test_battery</code>): ignore it</td></tr>
         <tr><td>USB-C</td><td><strong>Host only</strong> — it powers what you plug in (mouse, keyboard, stick) and never shows up on a computer</td></tr>
         <tr><td>Vendor apps</td><td><code>com.zckj.zclauncher</code> (launcher), <code>com.zckj.updaterom</code> (firmware updater), <code>com.zckj.zctest</code> (factory test app)</td></tr>
       </table></div>
@@ -1005,7 +1005,7 @@ adb shell cat /sys/class/thermal/thermal_zone0/temp</code></pre><button class="c
         <tr><td><code>INSTALL_FAILED_VERSION_DOWNGRADE</code></td><td>A newer player is on the device. Install the newer file, or <code>adb install -r -d</code> on purpose.</td></tr>
         <tr><td>A zone is flat green or black</td><td>A hardware decoder is in use where it should not be — section 10.</td></tr>
         <tr><td>Can't reach Settings</td><td>The kiosk lock — technician mode (section 9).</td></tr>
-        <tr><td>Panel: tablet battery around 2–3 °C</td><td>Its firmware reports whole degrees instead of tenths; read it as 20–30 °C. Fixed in the app after 1.5.7.</td></tr>
+        <tr><td>Panel shows a tablet battery (50 %, about 2.6 °C)</td><td>Fake: the tablet has no battery, and those are the kernel test driver's fixed values. App 1.5.7 still reports them; later versions report no battery.</td></tr>
         <tr><td>Panel shows a device unsigned / silent after a reinstall</td><td>Uninstalling deletes its signing secret. Press <em>Reset signing</em> on its row (section 8.5).</td></tr>
       </table></div>
     </div>
@@ -1106,7 +1106,7 @@ adb shell settings put global adb_wifi_enabled 0</code></pre><button class="copy
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 42 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 43 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   </div>
