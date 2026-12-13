@@ -371,11 +371,16 @@
   .note.ship li { margin: 0.3rem 0; }
   .toolbox { display: grid; gap: 0.8rem; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px;
              padding: 1rem 1.1rem; margin: 1.4rem 0 0; }
-  .toolbox strong { display: block; font-size: 1.02rem; }
-  .toolbox span, .toolbox small { color: var(--muted); }
+  .toolbox > div > strong { display: block; font-size: 1.02rem; }
+  .toolbox > div > span, .toolbox small { color: var(--muted); }
   .toolbtns { display: flex; flex-wrap: wrap; gap: 0.6rem; }
   .btn.tool { background: var(--card); color: var(--ink); border: 1.5px solid var(--line); min-height: 2.6rem; }
   .btn.tool.mine { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .howto { border-top: 1px solid var(--line); padding-top: 0.6rem; }
+  .howto summary { cursor: pointer; font-weight: 700; color: var(--accent-ink); }
+  .howto h4 { margin: 1rem 0 0.2rem; }
+  .howto ol { margin: 0.3rem 0; padding-left: 1.3rem; }
+  .muted-note { color: var(--muted); font-size: 0.9rem; margin: 0.5rem 0; }
 </style>
 <a class="skip" href="#main">Skip to the guide</a>
 <header class="topbar">
@@ -417,11 +422,42 @@
       <a class="btn tool" data-os="macos" href="#" download>macOS</a>
       <a class="btn tool" data-os="linux" href="#" download>Linux</a>
     </div>
-    <small>Not code-signed yet, so the first open shows a warning. <strong>Windows:</strong> "Windows protected your PC" →
-    <em>More info</em> → <em>Run anyway</em>. <strong>macOS:</strong> "Apple could not verify…" → <em>Done</em>, then
-    System Settings → Privacy &amp; Security → <em>Open Anyway</em> (once); or move the app to Applications and run
-    <code>xattr -dr com.apple.quarantine "/Applications/IRL Setup Tool.app"</code>. The tablet still needs a USB mouse for
-    its own first steps (section 3).</small>
+    <details class="howto">
+      <summary>How to install and open it</summary>
+      <p class="muted-note">The app is not code-signed yet, so the first time you open it the computer warns you. That is
+      expected; these steps get past it once, and after that it opens normally.</p>
+      <h4>Windows</h4>
+      <ol>
+        <li>Download the Windows file and open it (it is a <code>.zip</code>): <em>Extract all</em>.</li>
+        <li>In the extracted <code>irl-setup-tool</code> folder, double-click <strong>irl_setup_tool.exe</strong>.</li>
+        <li>If you see <em>"Windows protected your PC"</em>: click <strong>More info</strong> → <strong>Run anyway</strong>.</li>
+      </ol>
+      <h4>macOS</h4>
+      <ol>
+        <li>Download the macOS file and double-click it to unzip; drag <strong>IRL Setup Tool</strong> into
+          <strong>Applications</strong>.</li>
+        <li>Open it. macOS says <em>"Apple could not verify 'IRL Setup Tool.app' is free of malware…"</em> — click
+          <strong>Done</strong>.</li>
+        <li>Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down to <em>Security</em>: next to
+          <em>"IRL Setup Tool" was blocked</em> click <strong>Open Anyway</strong> and confirm with your password or Touch ID.</li>
+        <li>Open the app again and click <strong>Open</strong>. macOS remembers it from now on.</li>
+      </ol>
+      <p class="muted-note">Or, instead of steps 2–4, in Terminal:</p>
+      <div class="codebox"><pre><code>xattr -dr com.apple.quarantine "/Applications/IRL Setup Tool.app"</code></pre><button class="copy" type="button">Copy</button></div>
+      <h4>Linux</h4>
+      <ol>
+        <li>Download the Linux file and unpack it: <code>tar xzf irl-setup-tool-*-linux-x64.tar.gz</code></li>
+        <li>Run <code>irl-setup-tool/irl_setup_tool</code> (it needs GTK 3, which every desktop Linux has).</li>
+      </ol>
+      <h4>Then</h4>
+      <ol>
+        <li>The first time, click <strong>Download ADB</strong> (about 10 MB, from Google).</li>
+        <li>On the tablet (with the USB mouse): Developer options → Wireless debugging → <strong>Pair device with QR code</strong>,
+          and point the tablet at the QR code in the app — or use the pairing code instead.</li>
+        <li><strong>Open</strong> the tablet → <strong>Setup</strong> tab → <strong>Run setup</strong>. Before it goes to a customer:
+          the <strong>Ship</strong> tab.</li>
+      </ol>
+    </details>
   </div>
   <div class="picker" role="group" aria-label="Show the steps for">
     <button type="button" class="pick" data-pick="tablet" aria-pressed="false">
@@ -1213,7 +1249,7 @@ adb shell settings put global adb_wifi_enabled 0</code></pre><button class="copy
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 54 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 55 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   <p id="sr-live" class="sr" aria-live="polite"></p>
