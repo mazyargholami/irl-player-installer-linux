@@ -415,7 +415,7 @@
   <div class="note ship" role="note">
     <strong>Before a device goes to a customer:</strong>
     <ol>
-      <li>set the venue's <strong>time zone</strong> (panel → <em>Set time zone</em>),</li>
+      <li>set the venue's <strong>time zone</strong> (one ADB command, <a href="#kiosk">section 9</a>),</li>
       <li>save the venue's <strong>Wi-Fi</strong>,</li>
       <li>switch <strong>ADB off — last</strong>.</li>
     </ol>
@@ -915,12 +915,12 @@ adb shell am broadcast -a com.theirlnetwork.player.TELEMETRY_STATUS -n com.their
         <tr><td>No internet</td><td>Keeps looping the cached ads. After 10 min restarts Wi-Fi, then every 30 min; <strong>never reboots</strong>. The outage shows in the panel.</td></tr>
         <tr><td>Weekly reboot</td><td>Sunday around 04:00 local time, only while online.</td></tr>
         <tr><td>Android updates</td><td>Held to 02:00–04:00 local, so an OS update never reboots a screen in the evening.</td></tr>
-        <tr><td>Panel buttons</td><td><em>Restart player</em>, <em>Reboot device</em>, <em>Set time zone</em>, and from 1.5.9 <em>Take screenshot</em> and <em>Fetch logs</em> — the picture and the log file appear on the device page (<em>Screen &amp; logs</em>). Picked up within 5 minutes.</td></tr>
+        <tr><td>Panel buttons</td><td><em>Restart player</em>, <em>Reboot device</em>, and from 1.5.9 <em>Take screenshot</em> and <em>Fetch logs</em> — the picture and the log file appear on the device page (<em>Screen &amp; logs</em>). Picked up within 5 minutes.</td></tr>
       </table></div>
 
       <h3>The venue's time zone</h3>
       <p>The weekly reboot and the update window follow the device's clock, so set the venue's zone (an IANA name
-      such as <code>America/Chicago</code>) with the device page's <em>Set time zone</em> button. On the bench:</p>
+      such as <code>America/Chicago</code> — type it in the "Your device" box at the top and the command fills in):</p>
       <div class="codebox"><pre><code>adb shell am broadcast -a com.theirlnetwork.player.SET_TIMEZONE --es tz <span data-f="tz">America/Chicago</span> -n com.theirlnetwork.player/.KioskControlReceiver</code></pre><button class="copy" type="button">Copy</button></div>
       <p><span class="dev">Tablet</span> ships with <code>Asia/Shanghai</code> — always change it.</p>
 
@@ -1013,8 +1013,8 @@ adb shell cat /sys/class/thermal/thermal_zone0/temp</code></pre><button class="c
         <ol>
           <li><strong>Set the venue's time zone.</strong> A bench device still runs on whatever it was tested with
             (the first tablet: <code>Asia/Makassar</code>; a new one: the factory <code>Asia/Shanghai</code>). The weekly
-            reboot and the night-time update window follow it — set it with the panel's <em>Set time zone</em>
-            (section 9).</li>
+            reboot and the night-time update window follow it — set it with the ADB command in
+            section 9.</li>
           <li><strong>Save the venue's Wi-Fi.</strong> The device only knows the networks it has joined. Join the
             venue's before it leaves, or plan to do it on site in technician mode (section 9).</li>
           <li><strong>Switch ADB off — last.</strong> It stays on while we work on the device; turning it off is the
@@ -1033,7 +1033,7 @@ adb shell cat /sys/class/thermal/thermal_zone0/temp</code></pre><button class="c
         <li><span>Confirm the update check reaches our server <small><code>adb logcat -s theirlnetwork.update</code> shows a check with no error</small></span></li>
         <li><span>Approve the device in the IoT panel and name it <small>it appears as pending within a minute or two; find it by the serial from <code>TELEMETRY_SERIAL</code> (section 8.5)</small></span></li>
         <li><span>Confirm the panel shows it as <em>signed</em> <small>within two reports of approval; <code>TELEMETRY_STATUS</code> says <code>signing=true</code></small></span></li>
-        <li><span>Set the venue's time zone <small>panel <em>Set time zone</em>; never leave the tablet on <code>Asia/Shanghai</code></small></span></li>
+        <li><span>Set the venue's time zone <small><code>SET_TIMEZONE</code> over ADB (section 9); never leave the tablet on <code>Asia/Shanghai</code></small></span></li>
         <li>Pair the screen from the dashboard with the code on the display; confirm video plays smoothly (section 10)</li>
         <li><span>Venue Wi-Fi saved <small>or joined on site in technician mode</small></span></li>
         <li><span>Record the panel serial in our fleet list</span></li>
@@ -1172,7 +1172,7 @@ adb shell settings put global adb_wifi_enabled 0</code></pre><button class="copy
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 49 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 50 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   <p id="sr-live" class="sr" aria-live="polite"></p>
