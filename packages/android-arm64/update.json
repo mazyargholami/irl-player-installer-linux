@@ -1,7 +1,7 @@
 {
-  "versionCode": 2012,
-  "versionName": "1.5.7",
-  "url": "https://linux-player.theirlnetwork.com/packages/android-arm64/irl-player_1.5.7_arm64.apk",
-  "sha256": "d21f7431d1b095d21e7f02abb392509f63b58423e602cb6afdf618359d1ae691",
+  "versionCode": 2013,
+  "versionName": "1.5.8",
+  "url": "https://linux-player.theirlnetwork.com/packages/android-arm64/irl-player_1.5.8_arm64.apk",
+  "sha256": "a3c9d4153364f1beb4829fc32dea08e8f813cb1ff817b600c28723749a79b3c9",
   "canaryDelayHours": 24
 }
