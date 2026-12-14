@@ -106,15 +106,71 @@ once (a 1,000-tablet order was discussed on 2026-12-14). Measured on
 | `packages/rpi-arm64/*.deb` (7 MB) | **HIT** since the cache rule below (was DYNAMIC) | `.deb` is not on Cloudflare's default list; the rule makes it cacheable. |
 | `packages/android-arm64/update.json`, `install.sh`, `screen.txt`, `android_screen.txt` | **DYNAMIC** — not cached, **on purpose** | Tiny, and they are the release and screen switches: they must stay fresh (the canary delay and a screen-off take effect within minutes because of it). |
 
-**The cache rule (in place since 2026-12-14)** — Cloudflare → theirlnetwork.com → Caching → Cache Rules → *IRL player site: cache versioned downloads (/packages/, not .json)*, order 1. Expression: `(http.host eq "linux-player.theirlnetwork.com" and starts_with(http.request.uri.path, "/packages/") and not ends_with(http.request.uri.path, ".json"))` — limited to this host so no other theirlnetwork.com site is touched. Verified right after deploying: `.deb` and `.apk` HIT; `update.json`, `latest.json`, `install.sh`, both `*screen.txt` and `index.html` still DYNAMIC. How it was set up (to recreate it):
+### The cache rule (in place since 2026-12-14)
 
-1. Cloudflare → **theirlnetwork.com** → **Caching → Cache Rules → Create rule**.
-2. When incoming requests match: *URI Path* **starts with** `/packages/`
-   **AND** *URI Path* **does not end with** `.json`.
-3. Then: **Eligible for cache**; **Edge TTL** → *Ignore cache-control header
-   and use this TTL* → **1 day**.
-4. **Deploy**. Check with `curl -sI https://linux-player.theirlnetwork.com/packages/rpi-arm64/<current .deb>`:
-   the second request should say `cf-cache-status: HIT`.
+Created in the Cloudflare dashboard on 2026-12-14 (account
+*Admin@theirlnetwork.com's Account*, zone **theirlnetwork.com**, free plan).
+Before it there were **no** cache rules on the zone, so nothing else was
+changed or reordered. Exactly what was done, screen by screen — follow it to
+check the rule or to recreate it:
+
+1. **dash.cloudflare.com** → **theirlnetwork.com** → left menu
+   **Caching → Cache Rules** (it showed *Cache Rules: 0 active*, *Cache
+   Response Rules: 0 active*). In the **Cache Rules** box: **Create rule**.
+   (The three templates at the top — *Cache everything*, *Bypass cache for
+   everything*, *Cache default file extensions* — were **not** used.)
+2. **Rule name:** `IRL player site: cache versioned downloads (/packages/, not .json)`
+3. **If incoming requests match…** → **Custom filter expression** (the
+   default; not *All incoming requests*). Next to *Expression Preview* click
+   **Edit expression**, clear the placeholder
+   (`http.request.full_uri wildcard r""`) and enter:
+
+   ```
+   (http.host eq "linux-player.theirlnetwork.com" and starts_with(http.request.uri.path, "/packages/") and not ends_with(http.request.uri.path, ".json"))
+   ```
+
+   The `http.host` part keeps the rule to this site only — the config panel
+   (`iot-config.theirlnetwork.com`) and every other `theirlnetwork.com` host
+   are untouched. `not ends_with(…".json")` keeps `update.json` and
+   `setup-tool/latest.json` out of it.
+4. **Then… → Cache eligibility:** **Eligible for cache** (it was already
+   selected; *Bypass cache* left off).
+5. **Edge TTL → + Add setting** → choose **Ignore cache-control header and use
+   this TTL** (not the two *Use cache-control header…* options — GitHub Pages
+   sends `max-age=600`, which would expire the copy every 10 minutes) →
+   **Input time-to-live (TTL):** pick **1 day** from the list.
+6. Left alone (defaults): **Browser TTL**, **Cache key**, **Vary**, **Status
+   code TTL**, and everything further down the page.
+7. At the bottom Cloudflare showed **Rule validation passed** → **Deploy**
+   (not *Save as Draft*). *Place at → Select order:* **Last** — it is the only
+   rule, so it is order **1**.
+8. Back on **Cache Rules** the list shows: Order **1**, *IRL player site: cache
+   versioned downloads (/packages/, not .json)*, Match against *Hostname
+   equals linux-player.theirlnetwork.com and URI Path starts with…*, Action
+   *Eligible for cache, Edge TTL*, Status **Active**.
+
+**Verified right after deploying** (`curl -sI` twice per file, the second
+answer's `cf-cache-status`):
+
+| File | Result |
+|---|---|
+| `packages/rpi-arm64/irl-player_1.5.9_arm64.deb` | MISS, then **HIT** — now cached (was DYNAMIC) |
+| `packages/android-arm64/irl-player_1.5.9_arm64.apk` | **HIT** |
+| `packages/android-arm64/update.json` | DYNAMIC — not cached, as it must be |
+| `packages/setup-tool/latest.json` | DYNAMIC |
+| `install.sh` | DYNAMIC |
+| `screen.txt`, `android_screen.txt` | DYNAMIC |
+| `index.html` | DYNAMIC |
+
+To check it any time:
+
+```
+curl -sI https://linux-player.theirlnetwork.com/packages/rpi-arm64/<current .deb> | grep -i cf-cache-status   # HIT (after the first request)
+curl -sI https://linux-player.theirlnetwork.com/packages/android-arm64/update.json | grep -i cf-cache-status  # DYNAMIC
+```
+
+To undo it: **Caching → Cache Rules**, the rule's **⋯** menu → *Disable* (or
+*Delete*).
 
 Safe because every file under `packages/` is version-named and never changes
 (a new release is a new file name). Never let `update.json`, `install.sh` or
