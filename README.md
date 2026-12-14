@@ -92,6 +92,42 @@ domain. The old `mazyargholami.github.io/irl-player-installer-linux/...`
 URLs keep working — GitHub redirects them to the custom domain — so
 devices installed before the switch are unaffected.
 
+## Cloudflare caching (downloads at fleet scale)
+
+The domain is proxied by **Cloudflare** in front of GitHub Pages. What it
+caches decides how much a release costs when hundreds of screens update at
+once (a 1,000-tablet order was discussed on 2026-12-14). Measured on
+2026-12-14 with `curl -sI <url>` (look at `cf-cache-status`):
+
+| Path | Cloudflare | Why |
+|---|---|---|
+| `packages/android-arm64/*.apk` (32 MB) | **HIT** — cached 4 h | `.apk` is on Cloudflare's default cached-extension list. Every tablet's update is served from Cloudflare's edge, not from GitHub. |
+| `packages/setup-tool/*.zip`, `*.tar.gz` | **HIT** | Same: default cached extensions. |
+| `packages/rpi-arm64/*.deb` (7 MB) | **DYNAMIC** — not cached | `.deb` is not on the default list, so every Pi fetches it from GitHub Pages. |
+| `packages/android-arm64/update.json`, `install.sh`, `screen.txt`, `android_screen.txt` | **DYNAMIC** — not cached, **on purpose** | Tiny, and they are the release and screen switches: they must stay fresh (the canary delay and a screen-off take effect within minutes because of it). |
+
+**To do once (Cloudflare dashboard, ~1 minute)** — cache the `.deb` too:
+
+1. Cloudflare → **theirlnetwork.com** → **Caching → Cache Rules → Create rule**.
+2. When incoming requests match: *URI Path* **starts with** `/packages/`
+   **AND** *URI Path* **does not end with** `.json`.
+3. Then: **Eligible for cache**; **Edge TTL** → *Ignore cache-control header
+   and use this TTL* → **1 day**.
+4. **Deploy**. Check with `curl -sI https://linux-player.theirlnetwork.com/packages/rpi-arm64/<current .deb>`:
+   the second request should say `cf-cache-status: HIT`.
+
+Safe because every file under `packages/` is version-named and never changes
+(a new release is a new file name). Never let `update.json`, `install.sh` or
+the two `*screen.txt` switches be cached for long: that would hold back a
+release or a screen-off for as long as the cache lives. If a file under
+`packages/` ever has to be replaced in place, purge it in Cloudflare
+(**Caching → Configuration → Purge Cache → Custom purge**, the file's URL).
+
+Scale notes: 1,000 screens posting telemetry every 5 minutes is ~3.3
+requests/s to the panel, not this site; the hourly `update.json` checks are
+a few hundred bytes each; and the Android canary delay (`canaryDelayHours`,
+24) spreads an APK release over the hour after the delay ends.
+
 ## Releasing a new version
 
 1. Drop the new package into its platform's folder, `packages/<platform id>/`
