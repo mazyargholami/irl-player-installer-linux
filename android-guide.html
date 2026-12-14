@@ -474,11 +474,19 @@
   </div>
   <p class="picked" aria-live="polite"></p>
   <div class="note ship" role="note">
-    <strong>Before a device goes to a customer:</strong>
+    <strong>Before a device goes to a customer</strong> (the Setup Tool's <em>Ship</em> tab does all of this):
     <ol>
-      <li>set the venue's <strong>time zone</strong> (one ADB command, <a href="#kiosk">section 9</a>),</li>
-      <li>save the venue's <strong>Wi-Fi</strong>,</li>
-      <li>switch <strong>ADB off — last</strong>.</li>
+      <li><strong>Power-cycle test:</strong> unplug it and plug it back in — it must switch itself on and come back to the
+        player, locked. <span class="dev">Tablet</span> If the vendor's launcher shows instead, run the power-on commands
+        (section 7):
+        <div class="codebox"><pre><code>adb shell setprop persist.sys.zcpackageName com.theirlnetwork.player
+adb shell setprop persist.sys.zcclassName com.theirlnetwork.player.MainActivity</code></pre><button class="copy" type="button">Copy</button></div></li>
+      <li><strong>Set the venue's time zone</strong> (type it in the <em>Your device</em> box below and the command fills in):
+        <div class="codebox"><pre><code>adb shell am broadcast -a com.theirlnetwork.player.SET_TIMEZONE --es tz <span data-f="tz">America/Chicago</span> -n com.theirlnetwork.player/.KioskControlReceiver</code></pre><button class="copy" type="button">Copy</button></div></li>
+      <li><strong>Save the venue's Wi-Fi</strong> — on the tablet (technician mode, section 9), or with the Setup Tool's
+        <em>Save Wi-Fi</em>.</li>
+      <li><strong>Switch ADB off — last</strong> (both settings: the tablet's firmware also keeps ADB open on port 5555):
+        <div class="codebox"><pre><code>adb shell "settings put global adb_wifi_enabled 0; settings put global adb_enabled 0"</code></pre><button class="copy" type="button">Copy</button></div></li>
     </ol>
     <a href="#checklist">The full ship checklist →</a>
   </div>
@@ -1266,7 +1274,7 @@ adb shell "settings put global adb_wifi_enabled 0; settings put global adb_enabl
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 57 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 58 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   <p id="sr-live" class="sr" aria-live="polite"></p>
