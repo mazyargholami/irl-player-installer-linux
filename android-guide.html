@@ -413,9 +413,10 @@
   <div class="toolbox" id="setup-tool">
     <div>
       <strong>Prefer buttons to commands? Use the IRL Setup Tool.</strong>
-      <span>A desktop app that does this whole guide: connect the tablet by scanning a QR, then one button installs and sets
-      up the player, plus the ship steps, service tools and the playback test. Version <span data-tool-version></span>;
-      it downloads Google's ADB by itself on first run.</span>
+      <span>A desktop app that does this whole guide: it finds the tablet on the Wi-Fi, then walks you through six steps —
+      set up the player, pair the screen, playback test, power-cycle test, venue time zone &amp; Wi-Fi, and finally ADB off —
+      and only lets you continue when a step has passed. Version <span data-tool-version></span>; it downloads Google's ADB
+      by itself on first run.</span>
     </div>
     <div class="toolbtns">
       <a class="btn tool" data-os="windows" href="#" download>Windows</a>
@@ -452,10 +453,12 @@
       <h4>Then</h4>
       <ol>
         <li>The first time, click <strong>Download ADB</strong> (about 10 MB, from Google).</li>
-        <li>On the tablet (with the USB mouse): Developer options → Wireless debugging → <strong>Pair device with QR code</strong>,
-          and point the tablet at the QR code in the app — or use the pairing code instead.</li>
-        <li><strong>Open</strong> the tablet → <strong>Setup</strong> tab → <strong>Run setup</strong>. Before it goes to a customer:
-          the <strong>Ship</strong> tab.</li>
+        <li>Join the tablet to the same Wi-Fi as the computer (with the USB mouse), then in the app click
+          <strong>Find tablets on this network</strong> → <strong>Connect</strong>. The first time the tablet asks
+          <em>"Allow USB debugging?"</em> — click <strong>Allow</strong> (tick <em>Always allow</em>).
+          No camera needed; the pairing code is the fallback.</li>
+        <li><strong>Open</strong> the tablet and follow the six steps; <strong>Next</strong> unlocks when a step has passed.
+          The last step switches ADB off. Service tools are under <strong>Tools</strong>.</li>
       </ol>
     </details>
   </div>
@@ -644,6 +647,10 @@ adb shell setprop persist.sys.zcclassName com.theirlnetwork.player.MainActivity<
     <div class="foldbody">
       <div class="only" data-dev="tablet">
       <h3><span class="dev">Tablet</span></h3>
+      <div class="note"><strong>Try the easy way first:</strong> the ZC-3588A's firmware has network ADB open on
+      <strong>port 5555</strong> from the factory. Once the tablet is on the Wi-Fi (steps 1–3 below), go straight to
+      section 4 and connect to <code>&lt;tablet IP&gt;:5555</code> — no Developer options, no pairing code. Only if that
+      does not answer, continue with steps 4–7 (Wireless debugging).</div>
       <div class="note"><strong>You need a USB mouse for these steps</strong>, plugged into the tablet through a
       <strong>USB-C OTG adapter</strong> (USB-C plug → USB-A socket). The setup screens, the Wi-Fi and Developer options
       are all done on the tablet itself, and its touchscreen may not respond — a mouse pointer appears the moment it is
@@ -694,6 +701,14 @@ adb shell setprop persist.sys.zcclassName com.theirlnetwork.player.MainActivity<
     <div class="foldbody">
       <div class="only" data-dev="tablet">
       <h3><span class="dev">Tablet</span></h3>
+      <h4>Easiest: port 5555</h4>
+      <p>The tablet's IP is in Settings → Network &amp; internet → the Wi-Fi network (or let the Setup Tool find it).</p>
+      <div class="codebox"><pre><code>adb connect <span data-f="ip">192.168.0.115</span>:5555
+adb devices -l</code></pre><button class="copy" type="button">Copy</button></div>
+      <p>The first time, the tablet shows <em>"Allow USB debugging?"</em> — click <strong>Allow</strong> with the mouse and tick
+      <em>Always allow from this computer</em>; until then <code>adb devices</code> says <code>unauthorized</code>. This
+      connection also survives a reboot (the Wireless-debugging port does not).</p>
+      <h4>Otherwise: Wireless debugging</h4>
       <p>With the two addresses from section 3 (the first unit's shown):</p>
       <div class="codebox"><pre><code>adb pair <span data-f="ip">192.168.0.115</span>:<span data-f="pport">44195</span> <span data-f="code">164225</span>
 adb connect <span data-f="ip">192.168.0.115</span>:<span data-f="port">33465</span>
@@ -1274,7 +1289,7 @@ adb shell "settings put global adb_wifi_enabled 0; settings put global adb_enabl
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 60 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 61 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   <p id="sr-live" class="sr" aria-live="polite"></p>
@@ -1291,7 +1306,7 @@ adb shell "settings put global adb_wifi_enabled 0; settings put global adb_enabl
   // A new release means: drop its three files in packages/setup-tool/ as
   // irl-setup-tool-<version>-{windows-x64.zip,macos.zip,linux-x64.tar.gz}
   // and bump this.
-  var SETUP_TOOL_VERSION = '0.1.2';
+  var SETUP_TOOL_VERSION = '0.2.0';
   (function () {
     var files = { windows: 'windows-x64.zip', macos: 'macos.zip', linux: 'linux-x64.tar.gz' };
     var ua = navigator.userAgent, mine = /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'macos' : /Linux|X11/.test(ua) ? 'linux' : null;
