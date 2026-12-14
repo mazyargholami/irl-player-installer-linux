@@ -369,6 +369,12 @@
   .note.ship { border-left-color: var(--accent); background: var(--accent-soft); margin-top: 0; }
   .note.ship ol { margin: 0.5rem 0 0; padding-left: 1.3rem; }
   .note.ship li { margin: 0.3rem 0; }
+  .hero-tool { border: 2px solid var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow); padding: 1.3rem 1.4rem !important; }
+  .hero-tool > div > strong { font-size: 1.3rem !important; letter-spacing: -0.01em; }
+  .hero-tool .btn.tool { min-height: 3rem; font-size: 0.95rem; padding: 0 1.4rem; }
+  .rec { display: inline-block; background: var(--accent); color: #fff; font: 800 0.68rem/1 system-ui, sans-serif;
+         letter-spacing: 0.08em; text-transform: uppercase; border-radius: 999px; padding: 0.3rem 0.6rem; margin-bottom: 0.45rem; }
+  .manual { color: var(--muted); font-size: 0.9rem; margin: 0.8rem 0 0; }
   .toolbox { display: grid; gap: 0.8rem; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px;
              padding: 1rem 1.1rem; margin: 1.4rem 0 0; }
   .toolbox > div > strong { display: block; font-size: 1.02rem; }
@@ -404,16 +410,11 @@
     For a plain "put the app on any Android device" walkthrough, use the
     <a href="index.html#android">Android section of the main guide</a>.
   </p>
-  <div class="dl">
-    <a class="btn" id="android-apk" href="#" download>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>
-      <span>Download IRL Player for Android (version <span data-apk-version></span>)</span></a>
-    <span class="meta">File name: <code data-apk></code></span>
-  </div>
-  <div class="toolbox" id="setup-tool">
+  <div class="toolbox hero-tool" id="setup-tool">
     <div>
-      <strong>Prefer buttons to commands? Use the IRL Setup Tool.</strong>
-      <span>A desktop app that does this whole guide: it finds the tablet on the Wi-Fi, then walks you through six steps —
+      <span class="rec">Recommended</span>
+      <strong>Use the IRL Setup Tool — it does this whole guide for you</strong>
+      <span>A desktop app for Windows, macOS and Linux. It finds the tablet on the Wi-Fi, then walks you through six steps —
       set up the player, pair the screen, playback test, power-cycle test, venue time zone &amp; Wi-Fi, and finally ADB off —
       and only lets you continue when a step has passed. Version <span data-tool-version></span>; it downloads Google's ADB
       by itself on first run.</span>
@@ -462,6 +463,9 @@
       </ol>
     </details>
   </div>
+  <p class="manual">Doing it by hand instead? The steps are below, and the player app itself is here:
+    <a id="android-apk" href="#" download>IRL Player for Android <span data-apk-version></span></a>
+    (<code data-apk></code>).</p>
   <div class="picker" role="group" aria-label="Show the steps for">
     <button type="button" class="pick" data-pick="tablet" aria-pressed="false">
       <svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><rect x="4" y="2" width="26" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="8" y="7" width="18" height="28" rx="1" fill="currentColor" opacity=".18"/><circle cx="17" cy="38.5" r="1.6" fill="currentColor"/></svg>
@@ -511,6 +515,7 @@ adb shell setprop persist.sys.zcclassName com.theirlnetwork.player.MainActivity<
   <aside class="side">
   <nav class="toc" aria-label="Sections">
     <span class="side-h">On this page</span>
+    <a href="#setup-tool"><b>★</b> Setup Tool (recommended)</a>
     <a href="#devices"><b>1</b> Devices</a>
     <a href="#adb-windows"><b>2</b> ADB on the computer</a>
     <a href="#adb-board"><b>3</b> ADB on the device</a>
@@ -881,7 +886,7 @@ adb shell setprop persist.sys.zcclassName com.theirlnetwork.player.MainActivity<
       <p>Within seconds the player fills the screen with a <strong>Pair this screen</strong> page: a QR code and a
       short device code. That is normal for a new install (and after any reinstall).</p>
       <ol>
-        <li>Scan the QR with your phone (or open the dashboard and enter the device code).</li>
+        <li>Scan that QR <strong>with your phone</strong> (the tablet has no camera and does not need one), or open the dashboard and enter the device code.</li>
         <li>Confirm the screen in the dashboard.</li>
         <li>The ads start within a few seconds; the QR never comes back unless the screen is unpaired.</li>
       </ol>
@@ -1289,7 +1294,7 @@ adb shell "settings put global adb_wifi_enabled 0; settings put global adb_enabl
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 61 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 62 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   <p id="sr-live" class="sr" aria-live="polite"></p>
