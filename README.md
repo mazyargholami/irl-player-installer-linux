@@ -103,10 +103,10 @@ once (a 1,000-tablet order was discussed on 2026-12-14). Measured on
 |---|---|---|
 | `packages/android-arm64/*.apk` (32 MB) | **HIT** — cached 4 h | `.apk` is on Cloudflare's default cached-extension list. Every tablet's update is served from Cloudflare's edge, not from GitHub. |
 | `packages/setup-tool/*.zip`, `*.tar.gz` | **HIT** | Same: default cached extensions. |
-| `packages/rpi-arm64/*.deb` (7 MB) | **DYNAMIC** — not cached | `.deb` is not on the default list, so every Pi fetches it from GitHub Pages. |
+| `packages/rpi-arm64/*.deb` (7 MB) | **HIT** since the cache rule below (was DYNAMIC) | `.deb` is not on Cloudflare's default list; the rule makes it cacheable. |
 | `packages/android-arm64/update.json`, `install.sh`, `screen.txt`, `android_screen.txt` | **DYNAMIC** — not cached, **on purpose** | Tiny, and they are the release and screen switches: they must stay fresh (the canary delay and a screen-off take effect within minutes because of it). |
 
-**To do once (Cloudflare dashboard, ~1 minute)** — cache the `.deb` too:
+**The cache rule (in place since 2026-12-14)** — Cloudflare → theirlnetwork.com → Caching → Cache Rules → *IRL player site: cache versioned downloads (/packages/, not .json)*, order 1. Expression: `(http.host eq "linux-player.theirlnetwork.com" and starts_with(http.request.uri.path, "/packages/") and not ends_with(http.request.uri.path, ".json"))` — limited to this host so no other theirlnetwork.com site is touched. Verified right after deploying: `.deb` and `.apk` HIT; `update.json`, `latest.json`, `install.sh`, both `*screen.txt` and `index.html` still DYNAMIC. How it was set up (to recreate it):
 
 1. Cloudflare → **theirlnetwork.com** → **Caching → Cache Rules → Create rule**.
 2. When incoming requests match: *URI Path* **starts with** `/packages/`
