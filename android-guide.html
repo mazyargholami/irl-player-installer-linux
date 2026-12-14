@@ -443,6 +443,9 @@
         <li>Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down to <em>Security</em>: next to
           <em>"IRL Setup Tool" was blocked</em> click <strong>Open Anyway</strong> and confirm with your password or Touch ID.</li>
         <li>Open the app again and click <strong>Open</strong>. macOS remembers it from now on.</li>
+        <li>The first time you click <strong>Find tablets</strong>, macOS asks <em>"Allow IRL Setup Tool to find devices
+          on your local network?"</em> — click <strong>Allow</strong>. (Clicked Don't Allow? System Settings → Privacy &amp;
+          Security → <strong>Local Network</strong> → switch IRL Setup Tool on.)</li>
       </ol>
       <p class="muted-note">Or, instead of steps 2–4, in Terminal:</p>
       <div class="codebox"><pre><code>xattr -dr com.apple.quarantine "/Applications/IRL Setup Tool.app"</code></pre><button class="copy" type="button">Copy</button></div>
@@ -454,12 +457,17 @@
       <h4>Then</h4>
       <ol>
         <li>The first time, click <strong>Download ADB</strong> (about 10 MB, from Google).</li>
-        <li>Join the tablet to the same Wi-Fi as the computer (with the USB mouse), then in the app click
+        <li>Prepare the tablet once, with a USB mouse on a USB-C OTG adapter (the app lists this under
+          <strong>Before you start</strong>): Android's first setup <em>without</em> any account, join the same Wi-Fi as
+          the computer, Settings → About tablet → click <strong>Build number</strong> 7 times, then Settings → System →
+          Developer options → <strong>USB debugging</strong> on.</li>
+        <li>In the app click
           <strong>Find tablets on this network</strong> → <strong>Connect</strong>. The first time the tablet asks
           <em>"Allow USB debugging?"</em> — click <strong>Allow</strong> (tick <em>Always allow</em>).
           No camera needed; the pairing code is the fallback.</li>
         <li><strong>Open</strong> the tablet and follow the six steps; <strong>Next</strong> unlocks when a step has passed.
-          The last step switches ADB off. Service tools are under <strong>Tools</strong>.</li>
+          The last step switches ADB off. Service tools are under <strong>Tools</strong>. Billie, in the sidebar, tells
+          you what is happening at every step.</li>
       </ol>
     </details>
   </div>
@@ -1294,7 +1302,7 @@ adb shell "settings put global adb_wifi_enabled 0; settings put global adb_enabl
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 62 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 63 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   <p id="sr-live" class="sr" aria-live="polite"></p>
@@ -1311,7 +1319,7 @@ adb shell "settings put global adb_wifi_enabled 0; settings put global adb_enabl
   // A new release means: drop its three files in packages/setup-tool/ as
   // irl-setup-tool-<version>-{windows-x64.zip,macos.zip,linux-x64.tar.gz}
   // and bump this.
-  var SETUP_TOOL_VERSION = '0.2.0';
+  var SETUP_TOOL_VERSION = '0.2.1';
   (function () {
     var files = { windows: 'windows-x64.zip', macos: 'macos.zip', linux: 'linux-x64.tar.gz' };
     var ua = navigator.userAgent, mine = /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'macos' : /Linux|X11/.test(ua) ? 'linux' : null;
