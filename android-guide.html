@@ -838,6 +838,18 @@ adb shell dumpsys window | findstr /i "mCurrentFocus"</code></pre><button class=
         <li>set it over ADB:</li>
       </ul>
       <div class="codebox"><pre><code>adb shell cmd package set-home-activity com.theirlnetwork.player/.MainActivity</code></pre><button class="copy" type="button">Copy</button></div>
+      <div class="only" data-dev="tablet">
+      <h3><span class="dev">Tablet</span>: make it start at power-on</h3>
+      <p>The ZC-3588A's firmware forces <strong>its own launcher</strong> back at every boot, whatever Home app you chose —
+      after a power cut the vendor launcher appears instead of the player. Point the firmware's launcher setting at the
+      player (the Setup Tool does this in its <em>Start the player at power-on</em> step):</p>
+      <div class="codebox"><pre><code>adb shell setprop persist.sys.zcpackageName com.theirlnetwork.player
+adb shell setprop persist.sys.zcclassName com.theirlnetwork.player.MainActivity</code></pre><button class="copy" type="button">Copy</button></div>
+      <p>Check it: unplug the tablet, plug it back in — it switches itself on and the player comes up locked within about a
+      minute. To undo: the same two settings with <code>com.zckj.zclauncher</code> and
+      <code>com.zckj.zclauncher.activity.ZCLauncherActivity</code>.</p>
+      </div>
+
       <p>To get back to the device's own menus later, set its factory launcher as the home activity again:
       <code>com.softwinner.launcher/.Launcher</code> on the venue box, <code>com.zckj.zclauncher/.activity.ZCLauncherActivity</code>
       on the tablet. On a device with the kiosk lock (section 9) lift the lock first.</p>
@@ -1105,7 +1117,7 @@ adb shell cat /sys/class/thermal/thermal_zone0/temp</code></pre><button class="c
         <li><span>Remove all accounts <small>Settings → Accounts — device owner refuses while one exists</small></span></li>
         <li><span><code>adb shell dpm set-device-owner com.theirlnetwork.player/.IrlDeviceAdminReceiver</code> <small>verify with <code>adb shell dpm list-owners</code></small></span></li>
         <li>Set the IRL Player as the home app</li>
-        <li>Reboot, confirm it starts fullscreen in portrait</li>
+        <li><span>Power-cycle test <small>unplug and plug back in: it switches itself on and the player comes up fullscreen and locked (<span class="dev">Tablet</span> needs the power-on setting, section 7)</small></span></li>
         <li><span>Pinned <small><code>KIOSK_STATUS</code> says <code>lock_wanted=true pinned=true</code> (version 1.5.7 or newer)</small></span></li>
         <li><span>Confirm the update check reaches our server <small><code>adb logcat -s theirlnetwork.update</code> shows a check with no error</small></span></li>
         <li><span>Get the device approved in the IoT panel <small>read the serial with <code>TELEMETRY_SERIAL</code> (section 8.5) and send it to whoever runs the panel; it appears there as pending within a minute or two</small></span></li>
@@ -1114,7 +1126,7 @@ adb shell cat /sys/class/thermal/thermal_zone0/temp</code></pre><button class="c
         <li><span>Pair the screen <small>scan the "Pair this screen" QR with your phone and confirm in the dashboard (section 7); then confirm video plays smoothly (section 10)</small></span></li>
         <li><span>Venue Wi-Fi saved <small>or joined on site in technician mode</small></span></li>
         <li><span>Record the panel serial in our fleet list</span></li>
-        <li><span><strong>Switch ADB off — last step</strong> <small><span class="dev">Tablet</span> <code>adb shell settings put global adb_wifi_enabled 0</code> · <span class="dev">Venue box</span> Developer options → turn off USB debugging and network ADB</small></span></li>
+        <li><span><strong>Switch ADB off — last step</strong> <small>both settings: the tablet's firmware also keeps ADB open on port 5555, which only <code>adb_enabled 0</code> closes · <span class="dev">Tablet</span> <code>adb shell &quot;settings put global adb_wifi_enabled 0; settings put global adb_enabled 0&quot;</code> · <span class="dev">Venue box</span> Developer options → turn off USB debugging and network ADB</small></span></li>
       </ul>
       <p class="check-tools"><span id="check-sum">0 done</span> <button type="button" class="ghost" id="check-reset">Reset</button> <span>Click an item to tick it; your ticks stay in this browser.</span></p>
       <div class="note"><strong>Why ADB goes off: it is the safer choice.</strong> With ADB on, anyone on the venue's
@@ -1149,6 +1161,8 @@ adb shell cat /sys/class/thermal/thermal_zone0/temp</code></pre><button class="c
         <tr><td>A zone is flat green or black</td><td>A hardware decoder is in use where it should not be — section 10.</td></tr>
         <tr><td>Can't reach Settings</td><td>The kiosk lock — technician mode (section 9).</td></tr>
         <tr><td>Panel shows a tablet battery (50 %, about 2.6 °C)</td><td>Fake: the tablet has no battery, and those are the kernel test driver's fixed values. App 1.5.7 still reports them; 1.5.8 and later report no battery.</td></tr>
+        <tr><td><span class="dev">Tablet</span> after a power cut it switches on but shows the vendor's launcher, not the player</td><td>The firmware forces its own launcher at boot. Point it at the player — section 7, <em>make it start at power-on</em> (the Setup Tool's <em>Start the player at power-on</em> step).</td></tr>
+        <tr><td><span class="dev">Tablet</span> still reachable on port 5555 after "ADB off"</td><td>Its firmware keeps classic ADB on port 5555 besides wireless debugging. Switch off both: <code>adb_wifi_enabled 0</code> <strong>and</strong> <code>adb_enabled 0</code> (the Setup Tool's <em>Switch ADB off</em> does both).</td></tr>
         <tr><td>Panel shows a device unsigned / silent after a reinstall</td><td>Uninstalling deletes its signing secret. Press <em>Reset signing</em> on its row (section 8.5).</td></tr>
       </table></div>
     </div>
@@ -1241,15 +1255,18 @@ adb logcat -s theirlnetwork.kiosk theirlnetwork.watchdog
 <span class="c">:: screenshot (tablet: first id from --display-id)</span>
 adb shell dumpsys SurfaceFlinger --display-id
 adb exec-out screencap -p -d &lt;display id&gt; &gt; screen.png
-<span class="c">:: before shipping, last (tablet)</span>
-adb shell settings put global adb_wifi_enabled 0</code></pre><button class="copy" type="button">Copy</button></div>
+<span class="c">:: tablet: start the player at power-on (the firmware forces its own launcher otherwise)</span>
+adb shell setprop persist.sys.zcpackageName com.theirlnetwork.player
+adb shell setprop persist.sys.zcclassName com.theirlnetwork.player.MainActivity
+<span class="c">:: before shipping, last (tablet): ADB fully off, incl. the firmware's port 5555</span>
+adb shell "settings put global adb_wifi_enabled 0; settings put global adb_enabled 0"</code></pre><button class="copy" type="button">Copy</button></div>
     </div>
     </details>
   </section>
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 56 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 57 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   <p id="sr-live" class="sr" aria-live="polite"></p>
@@ -1266,7 +1283,7 @@ adb shell settings put global adb_wifi_enabled 0</code></pre><button class="copy
   // A new release means: drop its three files in packages/setup-tool/ as
   // irl-setup-tool-<version>-{windows-x64.zip,macos.zip,linux-x64.tar.gz}
   // and bump this.
-  var SETUP_TOOL_VERSION = '0.1.1';
+  var SETUP_TOOL_VERSION = '0.1.2';
   (function () {
     var files = { windows: 'windows-x64.zip', macos: 'macos.zip', linux: 'linux-x64.tar.gz' };
     var ua = navigator.userAgent, mine = /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'macos' : /Linux|X11/.test(ua) ? 'linux' : null;
