@@ -1068,17 +1068,17 @@ adb logcat -d -s theirlnetwork.kiosk</code></pre><button class="copy" type="butt
       <ol>
         <li><strong>Click 7 times quickly in the top-left corner</strong> of the screen (within 5 seconds). A number pad
           appears.</li>
-        <li>Click the <strong>team PIN</strong> and <strong>Open settings</strong>. Android Settings opens — change the
+        <li>Click the <strong>6-digit team PIN</strong> (Settings opens on the 6th digit). Android Settings opens — change the
           Wi-Fi, check something, fix what is needed.</li>
         <li><strong>Press Home</strong> (or go Back out of Settings). The player comes back and locks itself again at once.
           Forgot? It goes back by itself after <strong>10 minutes</strong>, and a restart also ends it.</li>
       </ol>
       <p>Five wrong PINs close the number pad for 15 minutes. Factory reset stays blocked. The PIN is stored on each
       device by the <a href="#setup-tool">IRL Setup Tool</a> during setup (type it once in the tool's <em>Team technician
-      PIN</em> box; the tool remembers it, and Tools → <em>Store PIN on tablet</em> changes it). The PIN is never on this
+      PIN</em> box; the tool remembers it, and Tools → <em>Store PIN on tablet</em> changes it). Devices already at venues (ADB off) get it from the fleet panel: <em>Set technician PIN</em> on the device page, or for many at once from the device list). The PIN is never on this
       page — ask the office for it. By hand, while ADB is still on:</p>
-      <div class="codebox"><pre><code>adb shell am broadcast -a com.theirlnetwork.player.SET_PIN --es pin TEAM-PIN -n com.theirlnetwork.player/.KioskControlReceiver</code></pre><button class="copy" type="button">Copy</button></div>
-      <p class="muted-note">Replace <code>TEAM-PIN</code> with the 4–8 digit PIN. <code>KIOSK_STATUS</code> then shows
+      <div class="codebox"><pre><code>adb shell am broadcast -a com.theirlnetwork.player.SET_PIN --es pin 123456 -n com.theirlnetwork.player/.KioskControlReceiver</code></pre><button class="copy" type="button">Copy</button></div>
+      <p class="muted-note">Replace <code>123456</code> with the 6-digit team PIN. <code>KIOSK_STATUS</code> then shows
       <code>pin_set=true</code>. Without a PIN the corner clicks do nothing.</p>
     </div>
     </details>
