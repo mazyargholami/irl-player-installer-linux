@@ -1232,7 +1232,7 @@ adb shell cat /sys/class/thermal/thermal_zone0/temp</code></pre><button class="c
         <tr><td>Can't reach Settings</td><td>The kiosk lock — technician mode (section 9).</td></tr>
         <tr><td>Panel shows a tablet battery (50 %, about 2.6 °C)</td><td>Fake: the tablet has no battery, and those are the kernel test driver's fixed values. App 1.5.7 still reports them; 1.5.8 and later report no battery.</td></tr>
         <tr><td><span class="dev">Tablet</span> after a power cut it switches on but shows the vendor's launcher, not the player</td><td>The firmware forces its own launcher at boot. Point it at the player — section 7, <em>make it start at power-on</em> (the Setup Tool's <em>Start the player at power-on</em> step).</td></tr>
-        <tr><td><span class="dev">Tablet</span> still reachable on port 5555 after "ADB off"</td><td>Its firmware keeps classic ADB on port 5555 besides wireless debugging. Switch off both: <code>adb_wifi_enabled 0</code> <strong>and</strong> <code>adb_enabled 0</code> (the Setup Tool's <em>Switch ADB off</em> does both).</td></tr>
+        <tr><td><span class="dev">Tablet</span> still reachable on port 5555 after "ADB off"</td><td>Its firmware keeps classic ADB on port 5555 besides wireless debugging. Switch off both: <code>adb_wifi_enabled 0</code> <strong>and</strong> <code>adb_enabled 0</code> (the Setup Tool's <em>Restart and switch ADB off</em> does both, after one restart with the final settings).</td></tr>
         <tr><td>Panel shows a device unsigned / silent after a reinstall</td><td>Uninstalling deletes its signing secret. Press <em>Reset signing</em> on its row (section 8.5).</td></tr>
       </table></div>
     </div>
@@ -1338,7 +1338,7 @@ adb shell "settings put global adb_wifi_enabled 0; settings put global adb_enabl
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 70 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 71 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   <p id="sr-live" class="sr" aria-live="polite"></p>
@@ -1355,7 +1355,7 @@ adb shell "settings put global adb_wifi_enabled 0; settings put global adb_enabl
   // A new release means: drop its three files in packages/setup-tool/ as
   // irl-setup-tool-<version>-{windows-x64.zip,macos.zip,linux-x64.tar.gz}
   // and bump this.
-  var SETUP_TOOL_VERSION = '0.2.7';
+  var SETUP_TOOL_VERSION = '0.2.8';
   (function () {
     var files = { windows: 'windows-x64.zip', macos: 'macos.zip', linux: 'linux-x64.tar.gz' };
     var ua = navigator.userAgent, mine = /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'macos' : /Linux|X11/.test(ua) ? 'linux' : null;
