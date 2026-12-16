@@ -885,6 +885,20 @@ adb shell setprop persist.sys.zcclassName com.theirlnetwork.player.MainActivity<
       <p>Check it: unplug the tablet, plug it back in — it switches itself on and the player comes up locked within about a
       minute. To undo: the same two settings with <code>com.zckj.zclauncher</code> and
       <code>com.zckj.zclauncher.activity.ZCLauncherActivity</code>.</p>
+      <h3><span class="dev">Tablet</span>: upright or on its side</h3>
+      <p>Choose once, by how the tablet is mounted at the venue, and give the screen <strong>layouts of the same shape in the
+      CMS</strong> (portrait for upright, landscape on its side). The tablet's firmware turns the whole picture and the touch,
+      restarts once, and keeps it after every power cut. The screen does <strong>not</strong> turn by itself when the CMS
+      layout changes — Android's own rotation squeezes the picture on this tablet. The Setup Tool asks this in its venue step
+      (<em>How is the screen mounted?</em>, also under Tools):</p>
+      <div class="codebox"><pre><code><span class="c">:: upright (factory)</span>
+adb shell setprop persist.sys.rotation 270
+<span class="c">:: on its side</span>
+adb shell setprop persist.sys.rotation 0
+<span class="c">:: on its side, turned the other way</span>
+adb shell setprop persist.sys.rotation 180
+<span class="c">:: then restart to apply it</span>
+adb reboot</code></pre><button class="copy" type="button">Copy</button></div>
       </div>
 
       <p>To get back to the device's own menus later, set its factory launcher as the home activity again:
@@ -1314,6 +1328,8 @@ adb exec-out screencap -p -d &lt;display id&gt; &gt; screen.png
 <span class="c">:: tablet: start the player at power-on (the firmware forces its own launcher otherwise)</span>
 adb shell setprop persist.sys.zcpackageName com.theirlnetwork.player
 adb shell setprop persist.sys.zcclassName com.theirlnetwork.player.MainActivity
+<span class="c">:: tablet: mounted upright 270 (factory), on its side 0 or 180 — then adb reboot</span>
+adb shell setprop persist.sys.rotation 0
 <span class="c">:: before shipping, last (tablet): ADB fully off, incl. the firmware's port 5555</span>
 adb shell "settings put global adb_wifi_enabled 0; settings put global adb_enabled 0"</code></pre><button class="copy" type="button">Copy</button></div>
     </div>
@@ -1322,7 +1338,7 @@ adb shell "settings put global adb_wifi_enabled 0; settings put global adb_enabl
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 68 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 69 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   <p id="sr-live" class="sr" aria-live="polite"></p>
@@ -1339,7 +1355,7 @@ adb shell "settings put global adb_wifi_enabled 0; settings put global adb_enabl
   // A new release means: drop its three files in packages/setup-tool/ as
   // irl-setup-tool-<version>-{windows-x64.zip,macos.zip,linux-x64.tar.gz}
   // and bump this.
-  var SETUP_TOOL_VERSION = '0.2.5';
+  var SETUP_TOOL_VERSION = '0.2.7';
   (function () {
     var files = { windows: 'windows-x64.zip', macos: 'macos.zip', linux: 'linux-x64.tar.gz' };
     var ua = navigator.userAgent, mine = /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'macos' : /Linux|X11/.test(ua) ? 'linux' : null;
