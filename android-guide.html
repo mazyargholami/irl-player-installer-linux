@@ -414,8 +414,8 @@
     <div>
       <span class="rec">Recommended</span>
       <strong>Use the IRL Setup Tool — it does this whole guide for you</strong>
-      <span>A desktop app for Windows, macOS and Linux. It finds the tablet on the Wi-Fi, then walks you through six steps —
-      set up the player, pair the screen, playback test, power-cycle test, venue time zone &amp; Wi-Fi, and finally ADB off —
+      <span>A desktop app for Windows, macOS and Linux. It finds the tablet on your network (the same Wi-Fi, or a cable on the same router), then walks you through six steps —
+      set up the player, pair the screen, playback test, power-cycle test, venue time zone &amp; internet (Cat6 cable or Wi-Fi), and finally ADB off —
       and only lets you continue when a step has passed. Version <span data-tool-version></span>; it downloads Google's ADB
       by itself on first run.</span>
     </div>
@@ -498,9 +498,11 @@
 adb shell setprop persist.sys.zcclassName com.theirlnetwork.player.MainActivity</code></pre><button class="copy" type="button">Copy</button></div></li>
       <li><strong>Set the venue's time zone</strong> (type it in the <em>Your device</em> box below and the command fills in):
         <div class="codebox"><pre><code>adb shell am broadcast -a com.theirlnetwork.player.SET_TIMEZONE --es tz <span data-f="tz">America/Chicago</span> -n com.theirlnetwork.player/.KioskControlReceiver</code></pre><button class="copy" type="button">Copy</button></div></li>
-      <li><strong>Save the venue's Wi-Fi</strong> — on the tablet (technician mode, section 9; once shipped, the
-        <a href="#technician-pin">technician PIN</a>), or with the Setup Tool's
-        <em>Save Wi-Fi</em>.</li>
+      <li><strong>Venue internet: Cat6 cable or Wi-Fi.</strong> Most venues plug the screen into one Cat6 cable
+        (PoE: power and internet together) — nothing to save, it is online as soon as the cable is in. Where there is
+        no cable, <strong>save the venue's Wi-Fi</strong> — on the tablet (technician mode, section 9; once shipped,
+        the <a href="#technician-pin">technician PIN</a>), or with the Setup Tool's <em>Save Wi-Fi</em>. A saved
+        Wi-Fi is also a useful backup on a cabled screen.</li>
       <li><strong>Switch ADB off — last</strong> (both settings: the tablet's firmware also keeps ADB open on port 5555):
         <div class="codebox"><pre><code>adb shell "settings put global adb_wifi_enabled 0; settings put global adb_enabled 0"</code></pre><button class="copy" type="button">Copy</button></div></li>
     </ol>
@@ -992,7 +994,7 @@ adb logcat -d | findstr /i "device owner"      <span class="c">:: expect: [Andro
       <code>update.json</code> that CI writes next to it into <code>packages/android-arm64/</code> on this
       site, and update the download link on both pages. <strong>Never hand-write
       <code>update.json</code></strong>: its <code>versionCode</code> is the arm64 build's code (2000 + the
-      build number — 1.3.1 is 2002, 1.3.2 is 2003, 1.4.0 is 2004, 1.5.0 is 2005, 1.5.1 is 2006, 1.5.2 is 2007, 1.5.3 is 2008, 1.5.4 is 2009, 1.5.5 is 2010, 1.5.6 is 2011, 1.5.7 is 2012, 1.5.8 is 2013, 1.5.9 is 2014, 1.5.10 is 2015, 1.5.11 is 2016, 1.5.12 is 2017, 1.5.13 is 2018) and the boxes only move to a strictly
+      build number — 1.3.1 is 2002, 1.3.2 is 2003, 1.4.0 is 2004, 1.5.0 is 2005, 1.5.1 is 2006, 1.5.2 is 2007, 1.5.3 is 2008, 1.5.4 is 2009, 1.5.5 is 2010, 1.5.6 is 2011, 1.5.7 is 2012, 1.5.8 is 2013, 1.5.9 is 2014, 1.5.10 is 2015, 1.5.11 is 2016, 1.5.12 is 2017, 1.5.13 is 2018, 1.5.14 is 2019) and the boxes only move to a strictly
       higher one.</p>
       <div class="note"><strong>Rules that must never be broken:</strong> the package name
       <code>com.theirlnetwork.player</code> and the signing key stay the same forever, and
@@ -1052,10 +1054,10 @@ adb shell am broadcast -a com.theirlnetwork.player.TELEMETRY_STATUS -n com.their
         <tr><td>Kiosk lock</td><td>The player is pinned: no status bar, no recents, no Settings; safe boot, new users and factory reset from Settings are refused; the screen stays on while powered.</td></tr>
         <tr><td>Frozen screen</td><td>Picture unchanged for 5 min → restart the player (3 times) → reboot, at most once per 2 hours (once a day if the same picture comes back). Not while unpaired or switched dark.</td></tr>
         <tr><td>Hung app</td><td>No answer for 90 s → the app is restarted.</td></tr>
-        <tr><td>No internet</td><td>Keeps looping the cached ads. After 10 min restarts Wi-Fi, then every 30 min; <strong>never reboots</strong>. The outage shows in the panel.</td></tr>
+        <tr><td>No internet</td><td>Keeps looping the cached ads. After 10 min restarts Wi-Fi, then every 30 min (on a Cat6 cable this brings up a saved backup Wi-Fi; the cable itself is waited for); <strong>never reboots</strong>. The outage shows in the panel. From 1.5.14 a screen whose reports reach the panel counts as online even where the venue blocks Android's own internet check.</td></tr>
         <tr><td>Weekly reboot</td><td>Sunday around 04:00 local time, only while online.</td></tr>
         <tr><td>Android updates</td><td>Held to 02:00–04:00 local, so an OS update never reboots a screen in the evening.</td></tr>
-        <tr><td>Panel buttons</td><td><em>Restart player</em>, <em>Reboot device</em>, and from 1.5.9 <em>Take screenshot</em> and <em>Fetch logs</em> — the picture and the log file appear on the device page (<em>Screen &amp; logs</em>). Picked up within 5 minutes.</td></tr>
+        <tr><td>Panel buttons</td><td><em>Restart player</em>, <em>Reboot device</em>, and from 1.5.9 <em>Take screenshot</em> and <em>Fetch logs</em> — the picture and the log file appear on the device page (<em>Screen &amp; logs</em>) — and from 1.5.14 <em>Check for update</em>. Picked up within 5 minutes.</td></tr>
       </table></div>
 
       <h3>The venue's time zone</h3>
@@ -1174,8 +1176,9 @@ adb shell cat /sys/class/thermal/thermal_zone0/temp</code></pre><button class="c
             (the first tablet: <code>Asia/Makassar</code>; a new one: the factory <code>Asia/Shanghai</code>). The weekly
             reboot and the night-time update window follow it — set it with the ADB command in
             section 9.</li>
-          <li><strong>Save the venue's Wi-Fi.</strong> The device only knows the networks it has joined. Join the
-            venue's before it leaves, or plan to do it on site in technician mode (section 9).</li>
+          <li><strong>Venue internet.</strong> On a Cat6 cable (PoE) there is nothing to save. On Wi-Fi the device
+            only knows the networks it has joined: join the venue's before it leaves, or plan to do it on site in
+            technician mode (section 9).</li>
           <li><strong>Switch ADB off — last.</strong> It stays on while we work on the device; turning it off is the
             final step, because after it the device can only be reached through the fleet panel (why, below).</li>
         </ol>
@@ -1194,7 +1197,7 @@ adb shell cat /sys/class/thermal/thermal_zone0/temp</code></pre><button class="c
         <li><span>Confirm the panel shows it as <em>signed</em> <small>within two reports of approval; <code>TELEMETRY_STATUS</code> says <code>signing=true</code></small></span></li>
         <li><span>Set the venue's time zone <small><code>SET_TIMEZONE</code> over ADB (section 9); never leave the tablet on <code>Asia/Shanghai</code></small></span></li>
         <li><span>Pair the screen <small>scan the "Pair this screen" QR with your phone and confirm in the dashboard (section 7); then confirm video plays smoothly (section 10)</small></span></li>
-        <li><span>Venue Wi-Fi saved <small>or joined on site in technician mode</small></span></li>
+        <li><span>Venue internet: Cat6 cable, or the venue Wi-Fi saved <small>or joined on site in technician mode</small></span></li>
         <li><span>Record the panel serial in our fleet list</span></li>
         <li><span><strong>Switch ADB off — last step</strong> <small>both settings: the tablet's firmware also keeps ADB open on port 5555, which only <code>adb_enabled 0</code> closes · <span class="dev">Tablet</span> <code>adb shell &quot;settings put global adb_wifi_enabled 0; settings put global adb_enabled 0&quot;</code> · <span class="dev">Venue box</span> Developer options → turn off USB debugging and network ADB</small></span></li>
       </ul>
@@ -1338,7 +1341,7 @@ adb shell "settings put global adb_wifi_enabled 0; settings put global adb_enabl
 
   <footer>
     <span>IRL Player for Android · IRL Network · <a href="index.html">main guide</a></span>
-    <span id="footer-versions">Guide version 72 · Android app <span data-apk-version></span></span>
+    <span id="footer-versions">Guide version 73 · Android app <span data-apk-version></span></span>
   </footer>
   </main>
   <p id="sr-live" class="sr" aria-live="polite"></p>
@@ -1355,7 +1358,7 @@ adb shell "settings put global adb_wifi_enabled 0; settings put global adb_enabl
   // A new release means: drop its three files in packages/setup-tool/ as
   // irl-setup-tool-<version>-{windows-x64.zip,macos.zip,linux-x64.tar.gz}
   // and bump this.
-  var SETUP_TOOL_VERSION = '0.2.8';
+  var SETUP_TOOL_VERSION = '0.2.9';
   (function () {
     var files = { windows: 'windows-x64.zip', macos: 'macos.zip', linux: 'linux-x64.tar.gz' };
     var ua = navigator.userAgent, mine = /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'macos' : /Linux|X11/.test(ua) ? 'linux' : null;
@@ -1366,7 +1369,7 @@ adb shell "settings put global adb_wifi_enabled 0; settings put global adb_enabl
     });
   })();
 
-  var APK_VERSION = '1.5.13';
+  var APK_VERSION = '1.5.14';
   (function () {
     var file = 'irl-player_' + APK_VERSION + '_arm64.apk';
     var path = 'packages/android-arm64/' + file;
