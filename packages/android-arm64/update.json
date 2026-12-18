@@ -3,5 +3,5 @@
   "versionName": "1.5.17",
   "url": "https://linux-player.theirlnetwork.com/packages/android-arm64/irl-player_1.5.17_arm64.apk",
   "sha256": "e1e67f8b4d80613c44600656fce1557716d591837dc62521686ad2cd27e7df3c",
-  "canaryDelayHours": 0
+  "canaryDelayHours": 24
 }
